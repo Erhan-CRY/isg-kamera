@@ -77,3 +77,11 @@ runs/
 # Local test evidence (screenshots, logs)
 test-results/
 test-sonuclari/
+
+# MEKOTEK GOZ Android build output and signing material
+android/.build/
+android/dist/
+*.apk
+*.idsig
+*.jks
+*.keystore
