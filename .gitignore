@@ -77,3 +77,6 @@ runs/
 # Local test evidence (screenshots, logs)
 test-results/
 test-sonuclari/
+
+# Rendered clip deliverables stay out of git (shared via Drive); sources and assets are tracked
+mekotek_clip/*.mp4
