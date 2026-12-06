@@ -45,7 +45,7 @@ CHARS = [
     ("sefik",  "ŞEFİK",  "FABRİKA MÜDÜRÜ",   "Sefik_FabrikaMuduru.jpeg",      (255, 150, 90)),
     ("necati", "NECATİ", "GENEL MÜDÜR",      "Necati_GenelMudur.jpeg",        (120, 200, 255)),
     ("yang",   "YANG",   "BIG BOSS",         "Yang_BigBoss.jpeg",             (255, 105, 160)),
-    ("ali",    "ALİ",    "MONTAJ USTASI",    "Ali_MontajUstasi_Zurna.jpeg",   (255, 220, 90)),
+    ("ali",    "ALİ",    "MONTAJ USTASI",    "Ali_MontajUstasi_Zurna.png",    (255, 220, 90)),
 ]
 IDX = {c[0]: i for i, c in enumerate(CHARS)}
 
