@@ -175,6 +175,7 @@ def main() -> int:
         check("CreateTaskpaneView2" in addin_text, "SolidWorks Task Pane oluşturma çağrısı eksik.")
         check("(ITaskpaneView)" in addin_text, "Task Pane erken bağlanmış COM arayüzüne dönüştürülmüyor.")
         check("((dynamic)_taskPane).DisplayWindowFromHandlex64" not in addin_text, "Task Pane x64 metodu dynamic çağrılmamalı.")
+        check("EnableModelessKeyboardInterop" not in addin_text, "Task Pane ElementHost için WPF Window gerektiren klavye interop çağrısı kullanılmamalı.")
         check("CreateCommandGroup2" in addin_text, "SolidWorks CommandGroup entegrasyonu eksik.")
         check("SolidWorksVersion.Expected2025MajorVersion" in addin_text, "Add-In SolidWorks 2025 sürüm doğrulaması yapmıyor.")
 

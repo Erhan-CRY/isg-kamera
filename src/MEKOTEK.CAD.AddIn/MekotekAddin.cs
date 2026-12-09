@@ -375,7 +375,6 @@ public sealed class MekotekAddin : ISwAddin
         // This COM method is early-bound only; dynamic binding can select the
         // obsolete DisplayWindowFromHandle overload with a different signature.
         IntPtr handle = _elementHost.Handle;
-        ElementHost.EnableModelessKeyboardInterop(_elementHost);
         bool displayed = _taskPane.DisplayWindowFromHandlex64(handle.ToInt64());
         if (!displayed)
         {
