@@ -113,11 +113,27 @@ Birim testleri `MEKOTEK.CAD.Tests` projesinde çalıştırılır:
 Beklenen sonuç:
 
 - Task Pane içinde WPF paneli açılır.
-- Panel mevcut SolidWorks 2025 oturumuna bağlanır; `ExistingSession` / `ProvidedByHost` görünür.
+- Panel mevcut SolidWorks 2025 oturumuna bağlanır; kaynak `ProvidedByHost` olur.
 - `RevisionNumber 33.x` doğrulanır.
 - Yeni bir SolidWorks penceresi başlatılmaz.
 - **Aktif Dokümanı Oku** gerçek doküman bilgilerini gösterir.
 - Add-In kapatıldığında veya SolidWorks kapanırken Task Pane ve menü temizlenir; açık doküman kapanmaz.
+
+## Test 8 — Tekrarlı yükleme/kaldırma dayanıklılığı
+
+1. Test 7 başarılıyken bir parça dokümanını açık bırakın.
+2. **Araçlar > Eklentiler** içinden MEKOTEK'i devre dışı bırakıp yeniden etkinleştirin.
+3. Bunu en az üç kez tekrarlayın.
+4. Her döngüde **MEKOTEK Paneli** komutunu çalıştırın ve **Aktif Dokümanı Oku** sonucunu kontrol edin.
+5. Son olarak Add-In'i etkin bırakıp SolidWorks'i normal şekilde kapatın ve yeniden açın.
+
+Beklenen sonuç:
+
+- Her döngüde tek bir MEKOTEK Task Pane sekmesi ve komut grubu bulunur.
+- Yinelenen menü, sekme veya COM referansı birikmez.
+- Açık doküman ve kullanıcı çalışması korunur.
+- SolidWorks kapanırken çökme olmaz; yeniden açılışta Add-In tekrar yüklenebilir.
+- Görev yöneticisinde ikinci bir `SLDWORKS.exe` süreci oluşmaz.
 
 ## Kaydedilmesi gereken kanıtlar
 

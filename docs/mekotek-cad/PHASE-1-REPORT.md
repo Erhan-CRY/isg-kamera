@@ -14,6 +14,8 @@
 - Salt okunur ve sessiz `OpenDoc6` çağrısı; hata/uyarı maskeleri sonuca taşınır.
 - Aktif doküman başlığı, yolu, türü ve konfigürasyon okuma.
 - Gerçek sonuçları gösteren WPF bağlantı ekranı.
+- SolidWorks içinde çalışan COM Add-In, CommandGroup/yedek menü ve WPF Task Pane.
+- Host tarafından sağlanan oturumu ödünç alan ve yalnızca kendi referansını serbest bırakan yaşam döngüsü.
 - SQLite sağlayıcısı içeren veritabanı proje iskeleti.
 - Birim testleri ve gerçek SolidWorks entegrasyon testi.
 
@@ -25,7 +27,7 @@
 python3 src/tools/validate_architecture.py
 ```
 
-Sonuç: **BAŞARILI — 72 kontrol geçti.**
+Sonuç: **BAŞARILI — 101 kontrol geçti.**
 
 Kontroller; 11 projenin varlığını, `net48`, `AnyCPU`, `Prefer32Bit=false`, WPF ayarlarını, döngüsüz proje bağımlılıklarını ve SolidWorks 2025/STA çekirdek dosyalarını doğrular.
 
@@ -38,15 +40,17 @@ GitHub Actions `windows-2022` işçisinde şu işlemler çalıştırıldı:
 3. Release çözüm derlemesi
 4. SolidWorks gerektirmeyen birim testleri
 5. WPF standalone publish
+6. SolidWorks COM Add-In publish
 
 Sonuç: **BAŞARILI**
 
 - Tarih: 2026-12-08
-- Bağlantı düzeltmesi commit'i: `a8cbbe385296c84bd264eb37b288fa763faf534c`
-- CI: <https://github.com/Erhan-CRY/isg-kamera/actions/runs/48145559380>
-- Çalışan birim testi: **43** (önceki 35 test + 8 yeni bağlantı fabrikası testi)
-- Standalone EXE artefaktı: `mekotek-cad-phase1-standalone` (<https://github.com/Erhan-CRY/isg-kamera/actions/runs/48145559380/artifacts/16205764476>)
-- Test sonuçları: `mekotek-cad-phase1-test-results` (<https://github.com/Erhan-CRY/isg-kamera/actions/runs/48145559380/artifacts/16205744389>)
+- Add-In derleme düzeltmeleri commit'i: `7e89aeabe391cef98034d30a182fbb628569b4ea`
+- CI: <https://github.com/Erhan-CRY/isg-kamera/actions/runs/48241949755>
+- Çalışan birim testi: **47** (43 önceki test + 2 Add-In kimliği testi + 2 COM sözleşme testi)
+- Standalone EXE artefaktı: `mekotek-cad-phase1-standalone` (<https://github.com/Erhan-CRY/isg-kamera/actions/runs/48241949755/artifacts/16254074542>)
+- Add-In artefaktı: `mekotek-cad-phase1-addin` (<https://github.com/Erhan-CRY/isg-kamera/actions/runs/48241949755/artifacts/16254099562>)
+- Test sonuçları: `mekotek-cad-phase1-test-results` (<https://github.com/Erhan-CRY/isg-kamera/actions/runs/48241949755/artifacts/16255260818>)
 
 Derleme sırasında bulunan ve düzeltilen net48 uyumluluk sorunları:
 
@@ -55,6 +59,8 @@ Derleme sırasında bulunan ve düzeltilen net48 uyumluluk sorunları:
 - Void STA işlemleri için `Action` aşırı yüklemesi
 - WPF `Cursors` namespace'i
 - xUnit 2.9.2 ile uyumlu, ortam değişkenine göre keşfedilen entegrasyon testi
+- Task Pane `DisplayWindowFromHandlex64` çağrısı için erken bağlanmış `ITaskpaneView` COM projeksiyonu
+- `ElementHost` için geçersiz WPF `Window` argümanı isteyen klavye interop çağrısının kaldırılması
 
 ### `0x8002802B` bağlantı hatası düzeltmesi
 
@@ -80,8 +86,9 @@ Kullanıcının istediği “SolidWorks içinde çalışan modül” yaklaşım�
 - WPF Task Pane paneli ve ortak `SolidWorksService` kullanımı.
 - Host oturumuna `AttachAsync` ile bağlanma; yeni SolidWorks penceresi başlatmama.
 - Kapanışta UI, Task Pane, COM referansları ve STA hizmetinin temizlenmesi.
+- Kullanıcının HKCU Startup tercihini koruyan, ilk kurulumda otomatik yükleme yapan registry kaydı.
 
-Kurulum kılavuzu: `ADDIN-INSTALLATION.md`. Gerçek SolidWorks içi yükleme ve callback testi henüz yapılmadığından Add-In “üretimde doğrulandı” olarak raporlanmamıştır.
+Kurulum kılavuzu: `ADDIN-INSTALLATION.md`. Add-In kaynağı Windows CI'da derlenmiş, birim testlerden geçmiş ve ayrı artefakt olarak publish edilmiştir. Gerçek SolidWorks içi yükleme ve callback testi henüz yapılmadığından Add-In “üretimde doğrulandı” olarak raporlanmamıştır.
 
 ### Gerçek SolidWorks 2025 testi
 
@@ -96,7 +103,7 @@ Bu geliştirme ortamında Windows ve SolidWorks bulunmadığı için gerçek COM
 - Aşama 4 teknik resim
 - Aşama 5 PDF/STEP/Excel
 - Aşama 6 BOM
-- Aşama 7 add-in COM kaydı, menü, Task Pane ve toplu işlem
+- Aşama 7 toplu işlem ve gerçek SolidWorks içi Add-In kabul testi
 - Aşama 8 üretim kalite kontrolü
 - Aşama 9 MSI
 

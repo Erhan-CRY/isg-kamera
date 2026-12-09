@@ -24,7 +24,7 @@ MEKOTEK.CAD.Database (SQLite) ◄── MEKOTEK.CAD.Reporting (Aşama 8)
 - **UI:** Yalnızca `ISolidWorksService` sözleşmesini kullanır. `async/await` ile çalışır ve COM thread'ini bloklamaz.
 - **Drawing / SheetMetal / Export / Assembly:** Henüz boş proje iskeletleridir. İşlevsel kod kendi aşamasında eklenecektir.
 - **Database:** SQLite sağlayıcısı projeye eklenmiştir; şema ve analiz kayıtları Aşama 2'de uygulanacaktır.
-- **AddIn:** `ISwAddin` COM giriş noktası, `regasm /codebase` kaydı, CommandGroup/yedek menü ve WPF Task Pane uygulaması hazırdır. Host verdiği oturumu ödünç alır; ortak SolidWorks hizmetini kullanır ve kapanışta UI/COM kaynaklarını temizler.
+- **AddIn:** `ISwAddin` COM giriş noktası, `regasm /codebase` kaydı, CommandGroup/yedek menü ve WPF Task Pane uygulaması hazırdır. Host verdiği oturumu ödünç alır; ortak SolidWorks hizmetini kullanır ve kapanışta UI/COM kaynaklarını temizler. Task Pane'in yalnızca erken bağlanmayla çalışan `DisplayWindowFromHandlex64` metodu için minimum `ITaskpaneView` COM projeksiyonu kullanılır.
 - **Tests:** Birim testleri ve gerçek SolidWorks gerektiren ayrı bir entegrasyon kategorisi içerir.
 
 ## SolidWorks 2025 bağlantı politikası

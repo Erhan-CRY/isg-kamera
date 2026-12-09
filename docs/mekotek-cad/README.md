@@ -31,7 +31,7 @@ src/MEKOTEK.CAD.Tests/
 | 4 | Otomatik teknik resim | Planlandı |
 | 5 | PDF, DWG, STEP ve Excel | Planlandı |
 | 6 | Montaj ve BOM | Planlandı |
-| 7 | Standalone / COM Add-in entegrasyonu ve toplu işlem | COM Add-in kodu hazır; gerçek SolidWorks testi ve toplu işlem bekliyor |
+| 7 | Standalone / COM Add-in entegrasyonu ve toplu işlem | COM Add-in derlendi ve publish edildi; gerçek SolidWorks testi ve toplu işlem bekliyor |
 | 8 | Kalite kontrol ve testler | Planlandı |
 | 9 | MSI ve kullanıcı kılavuzu | Planlandı |
 
