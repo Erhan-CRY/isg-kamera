@@ -46,12 +46,12 @@ GitHub Actions `windows-2022` işçisinde şu işlemler çalıştırıldı:
 Sonuç: **BAŞARILI**
 
 - Tarih: 2026-12-08
-- Add-In derleme düzeltmeleri commit'i: `7e89aeabe391cef98034d30a182fbb628569b4ea`
-- CI: <https://github.com/Erhan-CRY/isg-kamera/actions/runs/48241949755>
+- Add-In doğrulama commit'i: `bc40a7e560806658f597adb7ca2e27b7793a7c14`
+- CI: <https://github.com/Erhan-CRY/isg-kamera/actions/runs/48242777246>
 - Çalışan birim testi: **47** (43 önceki test + 2 Add-In kimliği testi + 2 COM sözleşme testi)
-- Standalone EXE artefaktı: `mekotek-cad-phase1-standalone` (<https://github.com/Erhan-CRY/isg-kamera/actions/runs/48241949755/artifacts/16254074542>)
-- Add-In artefaktı: `mekotek-cad-phase1-addin` (<https://github.com/Erhan-CRY/isg-kamera/actions/runs/48241949755/artifacts/16254099562>)
-- Test sonuçları: `mekotek-cad-phase1-test-results` (<https://github.com/Erhan-CRY/isg-kamera/actions/runs/48241949755/artifacts/16255260818>)
+- Standalone EXE artefaktı: `mekotek-cad-phase1-standalone` (<https://github.com/Erhan-CRY/isg-kamera/actions/runs/48242777246/artifacts/16255405677>)
+- Add-In artefaktı: `mekotek-cad-phase1-addin` (<https://github.com/Erhan-CRY/isg-kamera/actions/runs/48242777246/artifacts/16254901752>)
+- Test sonuçları: `mekotek-cad-phase1-test-results` (<https://github.com/Erhan-CRY/isg-kamera/actions/runs/48242777246/artifacts/16254243961>)
 
 Derleme sırasında bulunan ve düzeltilen net48 uyumluluk sorunları:
 
