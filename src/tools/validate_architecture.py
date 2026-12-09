@@ -151,26 +151,35 @@ def main() -> int:
 
     addin_path = SRC / "MEKOTEK.CAD.AddIn" / "MekotekAddin.cs"
     iswaddin_path = SRC / "MEKOTEK.CAD.AddIn" / "ISwAddin.cs"
+    itaskpane_path = SRC / "MEKOTEK.CAD.AddIn" / "ITaskpaneView.cs"
     taskpane_path = SRC / "MEKOTEK.CAD.AddIn" / "MekotekTaskPaneControl.xaml"
     register_script = SRC / "tools" / "Register-MEKOTEKAddIn.ps1"
     check(addin_path.is_file(), "SolidWorks COM Add-In giriş sınıfı bulunamadı.")
     check(iswaddin_path.is_file(), "ISwAddin COM sözleşmesi bulunamadı.")
+    check(itaskpane_path.is_file(), "Erken bağlanmış ITaskpaneView COM projeksiyonu bulunamadı.")
     check(taskpane_path.is_file(), "SolidWorks Task Pane arayüzü bulunamadı.")
     check(register_script.is_file(), "Add-In kayıt betiği bulunamadı.")
     if iswaddin_path.is_file():
         iswaddin_text = iswaddin_path.read_text(encoding="utf-8-sig")
         check("DA306A0D-EAC5-4406-8610-B1DA805D9270" in iswaddin_text, "ISwAddin IID doğru tanımlanmamış.")
         check("ConnectToSW" in iswaddin_text and "DisconnectFromSW" in iswaddin_text, "ISwAddin yaşam döngüsü metotları eksik.")
+    if itaskpane_path.is_file():
+        itaskpane_text = itaskpane_path.read_text(encoding="utf-8-sig")
+        check("0EDDBA0E-9B07-419E-A4EA-3409DBF12D40" in itaskpane_text, "ITaskpaneView IID doğru tanımlanmamış.")
+        check("InterfaceIsIDispatch" in itaskpane_text, "ITaskpaneView erken bağlanmış IDispatch projeksiyonu kullanmalı.")
+        check("DisplayWindowFromHandlex64" in itaskpane_text, "64-bit Task Pane HWND gösterim metodu eksik.")
     if addin_path.is_file():
         addin_text = addin_path.read_text(encoding="utf-8-sig")
         check("ComRegisterFunction" in addin_text and "ComUnregisterFunction" in addin_text, "Add-In COM kayıt/kaldırma işlevleri eksik.")
         check("SetAddinCallbackInfo2" in addin_text, "SolidWorks callback kaydı eksik.")
         check("CreateTaskpaneView2" in addin_text, "SolidWorks Task Pane oluşturma çağrısı eksik.")
+        check("(ITaskpaneView)" in addin_text, "Task Pane erken bağlanmış COM arayüzüne dönüştürülmüyor.")
+        check("((dynamic)_taskPane).DisplayWindowFromHandlex64" not in addin_text, "Task Pane x64 metodu dynamic çağrılmamalı.")
         check("CreateCommandGroup2" in addin_text, "SolidWorks CommandGroup entegrasyonu eksik.")
         check("SolidWorksVersion.Expected2025MajorVersion" in addin_text, "Add-In SolidWorks 2025 sürüm doğrulaması yapmıyor.")
 
     for name, path in projects.items():
-        if name in {"MEKOTEK.CAD.Core", "MEKOTEK.CAD.SolidWorks", "MEKOTEK.CAD.UI"}:
+        if name in {"MEKOTEK.CAD.Core", "MEKOTEK.CAD.SolidWorks", "MEKOTEK.CAD.UI", "MEKOTEK.CAD.AddIn"}:
             for source_file in path.parent.rglob("*.cs"):
                 if "obj" in source_file.parts or "bin" in source_file.parts:
                     continue

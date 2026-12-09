@@ -9,7 +9,7 @@ Bu modül, ayrı bir programın SolidWorks'e “enjekte” edilmesi değil; Soli
 - `SetAddinCallbackInfo2` ile komut callback kaydı
 - CommandManager menü/toolbar grubu
 - CommandGroup çalışmazsa yedek üst menü
-- SolidWorks Task Pane içinde WPF paneli
+- SolidWorks Task Pane içinde WPF paneli (`DisplayWindowFromHandlex64` erken bağlanmış COM arayüzüyle)
 - Ortak `MEKOTEK.CAD.SolidWorks` hizmeti ve STA COM kuyruğu
 - Host tarafından sağlanan oturumu koruma; yeni SolidWorks penceresi başlatmama
 - Kapatılırken menü, Task Pane, WPF kontrolü ve COM referanslarının temizlenmesi
@@ -42,6 +42,8 @@ Komut satırından elle kayıt:
 $dll = "C:\Path\To\MEKOTEK.CAD.AddIn.dll"
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\regasm.exe /codebase $dll
 ```
+
+HKLM kaydı eklentiyi Add-In Manager'da listeler; HKCU Startup değeri yalnızca mevcut değilse `1` yapılır. Böylece yeniden kurulum, kullanıcının Add-In Manager'da verdiği devre dışı bırakma tercihini ezmez.
 
 Kayıt sırasında oluşturulan anahtarlar:
 

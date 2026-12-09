@@ -26,7 +26,7 @@ public sealed class MekotekAddin : ISwAddin
     private object? _application;
     private object? _commandManager;
     private object? _commandGroup;
-    private object? _taskPane;
+    private ITaskpaneView? _taskPane;
     private ElementHost? _elementHost;
     private MekotekTaskPaneControl? _taskPaneControl;
     private int _cookie;
@@ -142,16 +142,13 @@ public sealed class MekotekAddin : ISwAddin
     {
         try
         {
-            object? taskPane;
+            ITaskpaneView? taskPane;
             lock (_sync)
             {
                 taskPane = _taskPane;
             }
 
-            if (taskPane is not null)
-            {
-                ((dynamic)taskPane).ShowView();
-            }
+            taskPane?.ShowView();
         }
         catch (Exception exception)
         {
@@ -181,7 +178,9 @@ public sealed class MekotekAddin : ISwAddin
         using (RegistryKey localMachine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
         using (RegistryKey addIn = localMachine.CreateSubKey(@"SOFTWARE\SolidWorks\AddIns\" + guid))
         {
-            addIn.SetValue(null, 1, RegistryValueKind.DWord);
+            // HKLM only registers the add-in with the manager. Per-user startup
+            // preference belongs in HKCU and must not be overwritten on upgrade.
+            addIn.SetValue(null, 0, RegistryValueKind.DWord);
             addIn.SetValue("Title", AddInIdentity.Title, RegistryValueKind.String);
             addIn.SetValue("Description", AddInIdentity.Description, RegistryValueKind.String);
         }
@@ -189,7 +188,10 @@ public sealed class MekotekAddin : ISwAddin
         using (RegistryKey currentUser = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64))
         using (RegistryKey startup = currentUser.CreateSubKey(@"Software\SolidWorks\AddInsStartup\" + guid))
         {
-            startup.SetValue(null, 1, RegistryValueKind.DWord);
+            if (startup.GetValue(null) is null)
+            {
+                startup.SetValue(null, 1, RegistryValueKind.DWord);
+            }
         }
     }
 
@@ -357,7 +359,7 @@ public sealed class MekotekAddin : ISwAddin
         }
 
         string iconPath = AddInIconProvider.CreateTaskPaneIcon();
-        _taskPane = ((dynamic)application).CreateTaskpaneView2(iconPath, AddInIdentity.Title);
+        _taskPane = (ITaskpaneView)((dynamic)application).CreateTaskpaneView2(iconPath, AddInIdentity.Title);
         if (_taskPane is null)
         {
             return false;
@@ -370,15 +372,17 @@ public sealed class MekotekAddin : ISwAddin
             Dock = System.Windows.Forms.DockStyle.Fill
         };
 
+        // This COM method is early-bound only; dynamic binding can select the
+        // obsolete DisplayWindowFromHandle overload with a different signature.
         IntPtr handle = _elementHost.Handle;
         ElementHost.EnableModelessKeyboardInterop(_elementHost);
-        bool displayed = Convert.ToBoolean(((dynamic)_taskPane).DisplayWindowFromHandlex64(handle.ToInt64()));
+        bool displayed = _taskPane.DisplayWindowFromHandlex64(handle.ToInt64());
         if (!displayed)
         {
             return false;
         }
 
-        ((dynamic)_taskPane).ShowView();
+        _taskPane.ShowView();
         AddInDiagnostics.Info("Task Pane görüntülendi.");
         return true;
     }
@@ -442,7 +446,7 @@ public sealed class MekotekAddin : ISwAddin
         object? application;
         object? commandManager;
         object? commandGroup;
-        object? taskPane;
+        ITaskpaneView? taskPane;
         ElementHost? elementHost;
         MekotekTaskPaneControl? taskPaneControl;
         bool removeFallbackMenu;
@@ -495,7 +499,7 @@ public sealed class MekotekAddin : ISwAddin
         {
             if (taskPane is not null)
             {
-                ((dynamic)taskPane).DeleteView();
+                taskPane.DeleteView();
             }
         }
         catch (Exception exception)
