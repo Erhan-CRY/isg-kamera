@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MEKOTEK.CAD.AddIn</RootNamespace>
+    <AssemblyName>MEKOTEK.CAD.AddIn</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MEKOTEK.CAD.Core\MEKOTEK.CAD.Core.csproj" />
+    <ProjectReference Include="..\MEKOTEK.CAD.SolidWorks\MEKOTEK.CAD.SolidWorks.csproj" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="WindowsFormsIntegration" />
+  </ItemGroup>
+</Project>

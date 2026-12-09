@@ -1,0 +1,126 @@
+name: MEKOTEK CAD - Phase 1
+
+on:
+  push:
+    branches:
+      - arena/74a5b1d5-isg-kamera
+    paths:
+      - 'src/**'
+      - 'docs/mekotek-cad/**'
+      - '.github/workflows/mekotek-cad.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'docs/mekotek-cad/**'
+      - '.github/workflows/mekotek-cad.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mekotek-cad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Windows .NET Framework 4.8 build
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate solution architecture
+        run: |
+          python src/tools/validate_architecture.py 2>&1 | Tee-Object -FilePath mekotek-architecture-validation.log
+          if ($LASTEXITCODE -ne 0) {
+            Get-Content mekotek-architecture-validation.log | ForEach-Object { "::error::$_" }
+            exit $LASTEXITCODE
+          }
+
+      - name: Upload architecture validation log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mekotek-cad-build-logs
+          path: |
+            mekotek-architecture-validation.log
+            mekotek-restore.log
+            mekotek-build.log
+            mekotek-test.log
+            mekotek-publish.log
+            mekotek-addin-publish.log
+          if-no-files-found: ignore
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore NuGet packages
+        run: |
+          dotnet restore src\MekotekCAD.sln --verbosity minimal 2>&1 | Tee-Object -FilePath mekotek-restore.log
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::NuGet restore failed with exit code $LASTEXITCODE"
+            Get-Content mekotek-restore.log | ForEach-Object { "::error::$_" }
+            exit $LASTEXITCODE
+          }
+
+      - name: Build solution
+        run: |
+          dotnet build src\MekotekCAD.sln --configuration Release --no-restore --verbosity minimal 2>&1 | Tee-Object -FilePath mekotek-build.log
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::Build failed with exit code $LASTEXITCODE"
+            Get-Content mekotek-build.log | ForEach-Object { "::error::$_" }
+            exit $LASTEXITCODE
+          }
+
+      - name: Run unit tests (real SolidWorks integration excluded)
+        run: |
+          dotnet test src\MEKOTEK.CAD.Tests\MEKOTEK.CAD.Tests.csproj --configuration Release --no-build --filter "Category!=SolidWorksIntegration" --logger "trx;LogFileName=phase1.trx" --results-directory src\MEKOTEK.CAD.Tests\TestResults 2>&1 | Tee-Object -FilePath mekotek-test.log
+          if ($LASTEXITCODE -ne 0) {
+            Get-Content mekotek-test.log | ForEach-Object { "::error::$_" }
+            exit $LASTEXITCODE
+          }
+
+      - name: Publish standalone WPF application
+        run: |
+          dotnet publish src\MEKOTEK.CAD.UI\MEKOTEK.CAD.UI.csproj --configuration Release --no-restore --output src\artifacts\standalone 2>&1 | Tee-Object -FilePath mekotek-publish.log
+          if ($LASTEXITCODE -ne 0) {
+            Get-Content mekotek-publish.log | ForEach-Object { "::error::$_" }
+            exit $LASTEXITCODE
+          }
+
+      - name: Publish SolidWorks Add-In
+        run: |
+          dotnet publish src\MEKOTEK.CAD.AddIn\MEKOTEK.CAD.AddIn.csproj --configuration Release --no-restore --output src\artifacts\addin 2>&1 | Tee-Object -FilePath mekotek-addin-publish.log
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::Add-In publish failed with exit code $LASTEXITCODE"
+            Get-Content mekotek-addin-publish.log | ForEach-Object { "::error::$_" }
+            exit $LASTEXITCODE
+          }
+
+      - name: Upload standalone build
+        uses: actions/upload-artifact@v4
+        with:
+          name: mekotek-cad-phase1-standalone
+          path: src/artifacts/standalone/
+          if-no-files-found: error
+
+      - name: Upload SolidWorks Add-In build
+        uses: actions/upload-artifact@v4
+        with:
+          name: mekotek-cad-phase1-addin
+          path: src/artifacts/addin/
+          if-no-files-found: error
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mekotek-cad-phase1-test-results
+          path: src/MEKOTEK.CAD.Tests/TestResults/
+          if-no-files-found: ignore

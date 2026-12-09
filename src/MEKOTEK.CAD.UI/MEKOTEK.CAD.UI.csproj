@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>MEKOTEK.CAD.UI</RootNamespace>
+    <AssemblyName>MEKOTEK.CAD.UI</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MEKOTEK.CAD.Core\MEKOTEK.CAD.Core.csproj" />
+    <ProjectReference Include="..\MEKOTEK.CAD.SolidWorks\MEKOTEK.CAD.SolidWorks.csproj" />
+  </ItemGroup>
+</Project>

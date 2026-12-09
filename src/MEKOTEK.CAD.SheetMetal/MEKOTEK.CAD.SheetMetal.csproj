@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MEKOTEK.CAD.SheetMetal</RootNamespace>
+    <AssemblyName>MEKOTEK.CAD.SheetMetal</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MEKOTEK.CAD.Core\MEKOTEK.CAD.Core.csproj" />
+    <ProjectReference Include="..\MEKOTEK.CAD.SolidWorks\MEKOTEK.CAD.SolidWorks.csproj" />
+  </ItemGroup>
+</Project>

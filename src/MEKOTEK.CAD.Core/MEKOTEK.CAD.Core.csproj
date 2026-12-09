@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MEKOTEK.CAD.Core</RootNamespace>
+    <AssemblyName>MEKOTEK.CAD.Core</AssemblyName>
+  </PropertyGroup>
+</Project>

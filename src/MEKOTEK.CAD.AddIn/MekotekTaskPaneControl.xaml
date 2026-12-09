@@ -1,0 +1,43 @@
+<UserControl x:Class="MEKOTEK.CAD.AddIn.MekotekTaskPaneControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI"
+             Background="#F3F5F7">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#E22424" Padding="14,12">
+            <StackPanel>
+                <TextBlock Text="MEKOTEK" FontSize="22" FontWeight="Bold" Foreground="#232B33" />
+                <TextBlock Text="CAD AUTOMATION · SolidWorks 2025" FontSize="11" FontWeight="SemiBold" Foreground="#232B33" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="1" Margin="12">
+            <TextBlock x:Name="StatusText" Text="SolidWorks host bağlantısı hazırlanıyor..." FontSize="14" FontWeight="SemiBold" Foreground="#232B33" TextWrapping="Wrap" />
+            <TextBlock x:Name="RevisionText" Text="Beklenen: RevisionNumber 33.x" FontSize="11" Foreground="#65717D" Margin="0,5,0,0" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button x:Name="InspectButton" Content="Aktif Dokümanı Oku" Click="Inspect_Click" IsEnabled="False"
+                        Background="#1673B1" Foreground="White" BorderThickness="0" Padding="12,8" />
+                <Button x:Name="ReconnectButton" Content="Yeniden Bağlan" Click="Reconnect_Click"
+                        Background="#E3E9EF" Foreground="#232B33" BorderThickness="0" Padding="12,8" Margin="8,0,0,0" />
+            </StackPanel>
+        </StackPanel>
+
+        <Grid Grid.Row="2" Margin="12,0,12,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="İŞLEM GÜNLÜĞÜ" FontSize="10" FontWeight="Bold" Foreground="#65717D" Margin="0,0,0,6" />
+            <TextBox Grid.Row="1" x:Name="LogBox" IsReadOnly="True" IsReadOnlyCaretVisible="True"
+                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                     FontFamily="Consolas" FontSize="11" Background="White" Foreground="#29333D"
+                     BorderBrush="#D5DDE4" BorderThickness="1" Padding="8" />
+        </Grid>
+    </Grid>
+</UserControl>

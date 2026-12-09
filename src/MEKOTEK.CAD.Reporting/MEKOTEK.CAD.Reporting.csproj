@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MEKOTEK.CAD.Reporting</RootNamespace>
+    <AssemblyName>MEKOTEK.CAD.Reporting</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MEKOTEK.CAD.Core\MEKOTEK.CAD.Core.csproj" />
+    <ProjectReference Include="..\MEKOTEK.CAD.Database\MEKOTEK.CAD.Database.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,134 @@
+# SolidWorks 2025 Gerçek Ortam Doğrulama Kılavuzu
+
+Bu belge Aşama 1'in SolidWorks tarafındaki kabul testlerini tanımlar. Testler sahte COM nesnesiyle geçirilmez.
+
+## Ön koşullar
+
+- Windows 10 veya Windows 11 x64
+- SolidWorks 2025 kurulu ve en az bir kez başlatılmış
+- Aynı Windows kullanıcısıyla çalışan bir SolidWorks oturumu
+- .NET Framework 4.8
+- Çözümün Release olarak derlenmiş olması
+
+## Test 1 — Mevcut oturuma bağlantı
+
+1. SolidWorks 2025'i açın.
+2. Bir parça dosyası açın.
+3. `MEKOTEK.CAD.UI.exe` uygulamasını çalıştırın.
+4. **Etkin oturum yoksa SolidWorks 2025'i arka planda başlat** seçeneğini kaldırın.
+5. **SolidWorks 2025'e Bağlan** düğmesine basın.
+
+Beklenen sonuç:
+
+- Durum: **Bağlandı**
+- `RevisionNumber 33.x.x`
+- Kaynak: `ExistingSession`
+- SolidWorks penceresinin görünürlüğu ve kullanıcı kontrolü değişmez.
+- Açık parça dokümanı kapatılmaz.
+- İkinci bir SolidWorks penceresi/oturumu başlatılmaz.
+
+### Önceki `0x8002802B` hatasının yeniden testi
+
+Daha önce "Eleman bulunamadı / `TYPE_E_ELEMENTNOTFOUND`" alan makinede:
+
+1. SolidWorks 2025 ve MEKOTEK uygulamasını aynı Windows kullanıcısı ve aynı yönetici düzeyinde çalıştırın.
+2. SolidWorks 2025'i normal yöntemle açıp bir parça yükleyin.
+3. MEKOTEK'te yalnızca mevcut oturuma bağlanmayı seçin.
+4. Bağlantıyı yeniden deneyin.
+
+Beklenen sonuç:
+
+- Bağlantı `ExistingSession` kaynağıyla başarılı olur.
+- `RevisionNumber` 33.x olarak görünür.
+- Hata sürerse uygulama ilk adayda durmaz; denenen `SldWorks.Application.33`, `SldWorks.Application` ve varsa `SolidWorks_PID_<pid>` adaylarını HRESULT ile birlikte raporlar.
+- Çalışan bir SolidWorks süreci varken bağlantı erişilemezse uygulama bunu "oturum yok" sayıp yeni oturum başlatmaz.
+
+## Test 2 — Aktif doküman okuma
+
+1. Test 1 başarılıyken SolidWorks'te farklı bir parçaya geçin.
+2. **Aktif Dokümanı Oku** düğmesine basın.
+
+Beklenen sonuç:
+
+- Gerçek doküman başlığı günlüğe yazılır.
+- Doküman türü `Part` olarak görünür.
+- Dosya yolu ve varsa aktif konfigürasyon okunur.
+- Arayüz donmaz.
+
+## Test 3 — Bağlantıyı kesme
+
+1. **Bağlantıyı Kes** düğmesine basın.
+
+Beklenen sonuç:
+
+- Durum **Bağlı değil** olur.
+- SolidWorks 2025 açık kalır.
+- Açık dokümanlar korunur.
+
+## Test 4 — Yeni arka plan oturumu
+
+1. SolidWorks 2025 kapalıyken uygulamayı çalıştırın.
+2. **Etkin oturum yoksa SolidWorks 2025'i arka planda başlat** seçeneğini işaretli bırakın.
+3. Bağlanın.
+
+Beklenen sonuç:
+
+- Kaynak: `CreatedByMekotek`
+- `RevisionNumber 33.x.x`
+- Oturum arka planda ve kullanıcı kontrolünde değildir.
+- Uygulama kapanırken yalnızca MEKOTEK'un başlattığı bu arka plan oturumu kapatılır.
+- Mevcut kullanıcı oturumu asla kapatılmaz.
+
+## Test 5 — Yanlış sürüm reddi
+
+SolidWorks 2024 veya 2026 kurulu bir makinede, 2025 etkin oturumu olmadan:
+
+```powershell
+$env:MEKOTEK_SOLIDWORKS_INTEGRATION = "1"
+$env:MEKOTEK_SOLIDWORKS_ALLOW_START = "0"
+dotnet test .\MEKOTEK.CAD.Tests\MEKOTEK.CAD.Tests.csproj -c Release --filter "Category=SolidWorksIntegration"
+```
+
+Beklenen sonuç:
+
+- Bağlantı başarısızdır.
+- `RevisionNumber` 33 değilse hata mesajı gerçek sürümü belirtir.
+- Başka bir SolidWorks sürümüyle işlem başlatılmaz.
+
+## Test 6 — Eksik dosya ve desteklenmeyen uzantı
+
+Birim testleri `MEKOTEK.CAD.Tests` projesinde çalıştırılır:
+
+- `bulunmayan-parca.SLDPRT` → bağlantı kurulmadan "bulunamadı" sonucu.
+- `parca.stl` → bağlantı kurulmadan "desteklenmiyor" sonucu.
+
+## Test 7 — SolidWorks içi COM Add-In
+
+1. `ADDIN-INSTALLATION.md` kılavuzuna göre Add-In DLL'ini `regasm /codebase` ile kaydedin.
+2. SolidWorks 2025'i başlatın.
+3. **Araçlar > Eklentiler** içinde **MEKOTEK CAD AUTOMATION** kaydını görün ve etkinleştirin.
+4. CommandManager'da MEKOTEK grubunu veya yedek **MEKOTEK** menüsünü kontrol edin.
+5. **MEKOTEK Paneli** komutunu çalıştırın.
+
+Beklenen sonuç:
+
+- Task Pane içinde WPF paneli açılır.
+- Panel mevcut SolidWorks 2025 oturumuna bağlanır; `ExistingSession` / `ProvidedByHost` görünür.
+- `RevisionNumber 33.x` doğrulanır.
+- Yeni bir SolidWorks penceresi başlatılmaz.
+- **Aktif Dokümanı Oku** gerçek doküman bilgilerini gösterir.
+- Add-In kapatıldığında veya SolidWorks kapanırken Task Pane ve menü temizlenir; açık doküman kapanmaz.
+
+## Kaydedilmesi gereken kanıtlar
+
+Gerçek makinede her test için:
+
+- Tarih ve SolidWorks SP sürümü
+- Windows sürümü
+- Test adı
+- Beklenen sonuç
+- Gerçek sonuç
+- Ekran görüntüsü veya TRX çıktısı
+- Varsa hata mesajı ve HRESULT
+
+Bu kanıtlar olmadan gerçek SolidWorks uyumluluğu "doğrulandı" olarak raporlanmayacaktır.

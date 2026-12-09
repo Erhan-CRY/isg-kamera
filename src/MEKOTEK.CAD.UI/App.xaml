@@ -1,0 +1,13 @@
+<Application x:Class="MEKOTEK.CAD.UI.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="MekotekYellow" Color="#FFD400" />
+        <SolidColorBrush x:Key="MekotekBlue" Color="#1261A0" />
+        <SolidColorBrush x:Key="MekotekAnthracite" Color="#20262D" />
+        <SolidColorBrush x:Key="MekotekLightGray" Color="#EEF1F4" />
+        <SolidColorBrush x:Key="MekotekSuccess" Color="#2E9E5B" />
+        <SolidColorBrush x:Key="MekotekError" Color="#C53B3B" />
+    </Application.Resources>
+</Application>

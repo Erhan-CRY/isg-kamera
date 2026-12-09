@@ -1,0 +1,129 @@
+<Window x:Class="MEKOTEK.CAD.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MEKOTEK CAD AUTOMATION"
+        Width="1240" Height="780" MinWidth="1060" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource MekotekLightGray}"
+        FontFamily="Segoe UI">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="236" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{StaticResource MekotekAnthracite}">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Background="{StaticResource MekotekYellow}" Height="82">
+                    <StackPanel Margin="18,12" VerticalAlignment="Center">
+                        <TextBlock Text="MEKOTEK" FontSize="25" FontWeight="Bold" Foreground="{StaticResource MekotekAnthracite}" />
+                        <TextBlock Text="CAD AUTOMATION" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource MekotekAnthracite}" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Margin="12,18,12,12">
+                    <TextBlock Text="ÇALIŞMA ALANLARI" Foreground="#8F9AA6" FontSize="11" FontWeight="SemiBold" Margin="10,0,0,10" />
+                    <Button Content="01  Ana Sayfa" Click="FutureModule_Click" Tag="Ana Sayfa" IsEnabled="True"
+                            HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="{StaticResource MekotekBlue}" Foreground="White" BorderThickness="0" />
+                    <Button Content="02  Dosya Yönetimi" IsEnabled="False" HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="Transparent" Foreground="#C8D0D8" BorderThickness="0" ToolTip="Aşama 2" />
+                    <Button Content="03  Parça Analizi" IsEnabled="False" HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="Transparent" Foreground="#C8D0D8" BorderThickness="0" ToolTip="Aşama 2" />
+                    <Button Content="04  Teknik Resim" IsEnabled="False" HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="Transparent" Foreground="#C8D0D8" BorderThickness="0" ToolTip="Aşama 4" />
+                    <Button Content="05  Sheet Metal" IsEnabled="False" HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="Transparent" Foreground="#C8D0D8" BorderThickness="0" ToolTip="Aşama 3" />
+                    <Button Content="06  DXF / DWG" IsEnabled="False" HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="Transparent" Foreground="#C8D0D8" BorderThickness="0" ToolTip="Aşama 3 ve 5" />
+                    <Button Content="07  PDF" IsEnabled="False" HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="Transparent" Foreground="#C8D0D8" BorderThickness="0" ToolTip="Aşama 5" />
+                    <Button Content="08  STEP" IsEnabled="False" HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="Transparent" Foreground="#C8D0D8" BorderThickness="0" ToolTip="Aşama 5" />
+                    <Button Content="09  Montaj / BOM" IsEnabled="False" HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="Transparent" Foreground="#C8D0D8" BorderThickness="0" ToolTip="Aşama 6" />
+                    <Button Content="10  Toplu İşlem" IsEnabled="False" HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="Transparent" Foreground="#C8D0D8" BorderThickness="0" ToolTip="Aşama 7" />
+                    <Button Content="11  Raporlar" IsEnabled="False" HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="Transparent" Foreground="#C8D0D8" BorderThickness="0" ToolTip="Aşama 8" />
+                    <Button Content="12  Ayarlar" IsEnabled="False" HorizontalContentAlignment="Left" Padding="12,10" Margin="0,2" Background="Transparent" Foreground="#C8D0D8" BorderThickness="0" ToolTip="Aşama 7" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="18,12">
+                    <TextBlock Text="AŞAMA 1 / 9" Foreground="{StaticResource MekotekYellow}" FontWeight="Bold" FontSize="12" />
+                    <TextBlock Text="SolidWorks 2025 bağlantı çekirdeği" Foreground="#AEB8C2" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="26,22,26,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Margin="0,0,0,18">
+                <TextBlock Text="SolidWorks 2025 Bağlantısı" FontSize="27" FontWeight="SemiBold" Foreground="{StaticResource MekotekAnthracite}" />
+                <TextBlock Text="Gerçek COM oturumu · STA iş parçacığı · Sürüm doğrulama · Güvenli COM yaşam döngüsü"
+                           Foreground="#5D6873" FontSize="13" Margin="0,5,0,0" />
+            </StackPanel>
+
+            <Border Grid.Row="1" Background="White" BorderBrush="#D9E0E6" BorderThickness="1" CornerRadius="6" Padding="20">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="StatusDot" Width="15" Height="15" Fill="#9AA4AE" Margin="0,0,10,0" />
+                            <TextBlock x:Name="StatusText" Text="Bağlı değil" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource MekotekAnthracite}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" x:Name="RevisionText" Text="Beklenen: RevisionNumber 33.x" Foreground="#65717D" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <TextBlock x:Name="ConnectionMessage" Text="SolidWorks 2025 açıkken mevcut oturuma bağlanabilir veya yeni bir arka plan oturumu başlatılmasına izin verebilirsiniz."
+                               Foreground="#5D6873" TextWrapping="Wrap" Margin="0,12,0,16" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="ConnectButton" Content="SolidWorks 2025'e Bağlan" Click="Connect_Click"
+                                Background="{StaticResource MekotekBlue}" Foreground="White" BorderThickness="0" Padding="18,10" FontWeight="SemiBold" />
+                        <Button x:Name="InspectButton" Content="Aktif Dokümanı Oku" Click="Inspect_Click" IsEnabled="False"
+                                Background="#E7EDF3" Foreground="{StaticResource MekotekAnthracite}" BorderThickness="0" Padding="16,10" Margin="10,0,0,0" />
+                        <Button x:Name="DisconnectButton" Content="Bağlantıyı Kes" Click="Disconnect_Click" IsEnabled="False"
+                                Background="Transparent" Foreground="#7A858F" BorderBrush="#C9D1D8" BorderThickness="1" Padding="16,10" Margin="10,0,0,0" />
+                    </StackPanel>
+
+                    <CheckBox x:Name="AllowStartCheckBox" Content="Etkin oturum yoksa SolidWorks 2025'i arka planda başlat"
+                              IsChecked="True" Margin="0,16,0,0" Foreground="#3E4954" />
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="2" Margin="0,18,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="330" />
+                </Grid.ColumnDefinitions>
+
+                <Border Background="White" BorderBrush="#D9E0E6" BorderThickness="1" CornerRadius="6">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="İŞLEM GÜNLÜĞÜ" FontSize="12" FontWeight="Bold" Foreground="#65717D" Margin="16,13,16,10" />
+                        <TextBox Grid.Row="1" x:Name="LogBox" IsReadOnly="True" IsReadOnlyCaretVisible="True"
+                                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                 FontFamily="Consolas" FontSize="12" Background="#F8FAFB" Foreground="#29333D"
+                                 BorderThickness="0" Padding="12,4" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Margin="16,0,0,0" Background="{StaticResource MekotekAnthracite}" CornerRadius="6" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="AŞAMA 1 KAPSAMI" Foreground="{StaticResource MekotekYellow}" FontSize="12" FontWeight="Bold" />
+                        <TextBlock Text="✓  SolidWorks 2025 COM bağlantısı&#x0a;✓  RevisionNumber 33.x doğrulaması&#x0a;✓  Tek STA thread ve sıralı kuyruk&#x0a;✓  Mevcut oturumu koruma&#x0a;✓  Salt okunur doküman açma API'si&#x0a;✓  Aktif doküman kimlik okuma"
+                                   Foreground="White" FontSize="13" TextWrapping="Wrap" Margin="0,14,0,18" LineHeight="22" />
+                        <TextBlock Text="SONRAKİ ÖNCELİKLİ İŞLER" Foreground="#9EABB8" FontSize="11" FontWeight="Bold" />
+                        <TextBlock Text="1. Sheet Metal → gerçek Flat Pattern DXF/DWG&#x0a;2. Teknik resim → PDF/DWG&#x0a;3. Montaj → Excel BOM"
+                                   Foreground="#D6DEE5" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock Grid.Row="3" Text="Not: Bu sürümde DXF, PDF/DWG ve Excel BOM üretimi henüz aktif değildir. Bağlantı başarısı yalnızca gerçek SolidWorks 2025 yanıtıyla gösterilir."
+                       Foreground="#6E7984" FontSize="11" TextWrapping="Wrap" />
+        </Grid>
+    </Grid>
+</Window>

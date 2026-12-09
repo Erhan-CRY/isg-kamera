@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MEKOTEK.CAD.Assembly</RootNamespace>
+    <AssemblyName>MEKOTEK.CAD.Assembly</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MEKOTEK.CAD.Core\MEKOTEK.CAD.Core.csproj" />
+    <ProjectReference Include="..\MEKOTEK.CAD.SolidWorks\MEKOTEK.CAD.SolidWorks.csproj" />
+  </ItemGroup>
+</Project>

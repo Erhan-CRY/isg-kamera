@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>10.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Version>0.1.0</Version>
+    <Company>MEKOTEK Makine Sanayi Ticaret A.Ş.</Company>
+    <Product>MEKOTEK CAD AUTOMATION</Product>
+    <Copyright>Copyright © MEKOTEK Makine Sanayi Ticaret A.Ş.</Copyright>
+  </PropertyGroup>
+</Project>

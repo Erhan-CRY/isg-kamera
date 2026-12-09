@@ -77,3 +77,12 @@ runs/
 # Local test evidence (screenshots, logs)
 test-results/
 test-sonuclari/
+
+# .NET / MEKOTEK CAD
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+**/TestResults/
+src/artifacts/
