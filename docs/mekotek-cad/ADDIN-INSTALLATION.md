@@ -96,4 +96,4 @@ Sık karşılaşılan nedenler:
 
 ## Doğrulama durumu
 
-Add-In kaynağı, COM görünürlüğü, registry kayıtları, Task Pane ve temizlik kodu Windows CI'da derlenmiş, birim testlerden geçmiş ve `mekotek-cad-phase1-addin` artefaktı olarak publish edilmiştir. Bu geliştirme ortamında SolidWorks kurulu olmadığı için **gerçek SolidWorks 2025 içinde yükleme, callback, Task Pane ve kapatma testi kullanıcı makinesinde yapılmalıdır**. Gerçek test tamamlanmadan Add-In üretimde doğrulanmış sayılmaz.
+Add-In kaynağı, COM görünürlüğü, registry kayıtları, Task Pane ve temizlik kodu Windows CI'da derlenmiş, birim testlerden geçmiş, gerçek 64-bit `regasm` ile kayıt/kaldırma doğrulanmış ve `mekotek-cad-phase1-addin` artefaktı olarak publish edilmiştir. Bu geliştirme ortamında SolidWorks kurulu olmadığı için **gerçek SolidWorks 2025 içinde yükleme, callback, Task Pane ve kapatma testi kullanıcı makinesinde yapılmalıdır**. Gerçek test tamamlanmadan Add-In üretimde doğrulanmış sayılmaz.

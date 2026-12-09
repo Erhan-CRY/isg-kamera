@@ -41,6 +41,7 @@ GitHub Actions `windows-2022` işçisinde şu işlemler çalıştırıldı:
 4. SolidWorks gerektirmeyen birim testleri
 5. WPF standalone publish
 6. SolidWorks COM Add-In publish
+7. 64-bit `regasm /codebase` kaydı, SolidWorks registry doğrulaması ve `/unregister` temizliği
 
 Sonuç: **BAŞARILI**
 

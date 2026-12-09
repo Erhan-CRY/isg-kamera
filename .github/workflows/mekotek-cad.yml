@@ -103,6 +103,29 @@ jobs:
             exit $LASTEXITCODE
           }
 
+      - name: Validate 64-bit COM registration
+        run: |
+          $regAsm = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\regasm.exe"
+          $dll = Join-Path $env:GITHUB_WORKSPACE "src\artifacts\addin\MEKOTEK.CAD.AddIn.dll"
+          $guid = "{93133D25-4E79-4500-8444-0FCA5BA51CD1}"
+          $machineKey = "HKLM:\SOFTWARE\SolidWorks\AddIns\$guid"
+          $startupKey = "HKCU:\Software\SolidWorks\AddInsStartup\$guid"
+          & $regAsm /codebase $dll
+          if ($LASTEXITCODE -ne 0) {
+            throw "RegAsm /codebase başarısız oldu. ExitCode=$LASTEXITCODE"
+          }
+          if (-not (Test-Path $machineKey) -or -not (Test-Path $startupKey)) {
+            throw "SolidWorks Add-In registry anahtarları oluşturulamadı."
+          }
+          & $regAsm /unregister $dll
+          if ($LASTEXITCODE -ne 0) {
+            throw "RegAsm /unregister başarısız oldu. ExitCode=$LASTEXITCODE"
+          }
+          if ((Test-Path $machineKey) -or (Test-Path $startupKey)) {
+            throw "SolidWorks Add-In registry anahtarları kaldırılamadı."
+          }
+          Write-Host "64-bit COM kaydı ve SolidWorks registry temizliği doğrulandı."
+
       - name: Upload standalone build
         uses: actions/upload-artifact@v4
         with:
