@@ -363,8 +363,8 @@ public sealed class SolidWorksService : ISolidWorksService
                 documentType,
                 SolidWorksConstants.SwOpenDocOptionsReadOnlySilent,
                 configurationName ?? string.Empty,
-                out loadErrors,
-                out loadWarnings);
+                ref loadErrors,
+                ref loadWarnings);
 
             if (document is null)
             {
