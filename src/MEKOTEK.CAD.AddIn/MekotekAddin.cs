@@ -243,7 +243,7 @@ public sealed class MekotekAddin : ISwAddin
             AddInIdentity.ProgId,
             -1,
             true,
-            out errors);
+            ref errors);
 
         if (_commandGroup is null || errors != 0)
         {
@@ -254,8 +254,6 @@ public sealed class MekotekAddin : ISwAddin
         ICommandGroup group = _commandGroup;
         TrySetIcon(() => group.MainIconList = mainIcons);
         TrySetIcon(() => group.IconList = commandIcons);
-        TrySetIcon(() => group.LargeIconList = commandIcons);
-        TrySetIcon(() => group.SmallIconList = commandIcons);
         TrySetIcon(() => group.LargeMainIcon = mainIcons[3]);
         TrySetIcon(() => group.SmallMainIcon = mainIcons[0]);
 
