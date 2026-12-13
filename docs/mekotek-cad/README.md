@@ -51,7 +51,7 @@ Gereksinimler:
 - Visual Studio 2022
 - **.NET desktop development** iş yükü
 - .NET Framework 4.8 targeting pack
-- SolidWorks 2025 yalnızca gerçek COM entegrasyon testleri için gereklidir; derleme için SolidWorks interop DLL'eri zorunlu değildir.
+- SolidWorks 2025 yalnızca gerçek COM entegrasyon testleri için gereklidir; derleme NuGet'ten 2025 PIA 33.0.0 paketini geri yükler, makinede SolidWorks kurulu olmasını gerektirmez.
 
 ```powershell
 cd src
@@ -95,9 +95,11 @@ Etkin oturum yoksa testin yeni bir SolidWorks 2025 oturumu başlatmasına izin v
 `MEKOTEK.CAD.AddIn` projesi, SolidWorks 2025 içinde ayrı bir EXE açmadan çalışan resmi COM Add-In'dir:
 
 - `ISwAddin.ConnectToSW` / `DisconnectFromSW`
+- SolidWorks 2025 PIA 33.0.0 ile erken bağlanmış `ISldWorks`/doküman çağrıları; `0x8002802B` late-binding yolunu kullanmaz
 - CommandManager menüsü ve yedek üst menü
 - SolidWorks Task Pane içinde WPF paneli
-- Mevcut host oturumunu kullanma ve güvenli COM temizliği
+- SolidWorks'ün verdiği host oturumunu kullanma ve host COM nesnesini güvenli biçimde koruma
+- Publish artefaktına eklenen `Install-MEKOTEKAddIn.cmd` / `Uninstall-MEKOTEKAddIn.cmd` betikleri
 
 Kurulum, kayıt, kaldırma ve tanılama adımları: [ADDIN-INSTALLATION.md](ADDIN-INSTALLATION.md)
 

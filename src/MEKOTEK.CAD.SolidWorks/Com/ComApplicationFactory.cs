@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using MEKOTEK.CAD.Core.Errors;
 using MEKOTEK.CAD.Core.Models;
+using SolidWorks.Interop.sldworks;
 
 namespace MEKOTEK.CAD.SolidWorks.Com;
 
@@ -37,7 +38,7 @@ internal sealed class ComApplicationFactory
         : this(
             NativeCom.GetActiveObject,
             GetSolidWorksProcessIds,
-            processId => Marshal.BindToMoniker(
+            processId => NativeCom.GetRunningObjectByDisplayName(
                 "SolidWorks_PID_" + processId.ToString(CultureInfo.InvariantCulture)),
             ReadRevisionNumber,
             ComLifetime.Release)
@@ -281,7 +282,7 @@ internal sealed class ComApplicationFactory
         {
             MkEUnavailable => "SolidWorks ROT tablosunda etkin nesne yok.",
             ClassNotRegistered => "ProgID/COM sınıfı kayıtlı değil.",
-            TypeElementNotFound => "COM type-library öğesi bulunamadı; diğer kayıt adayları denenmeli.",
+            TypeElementNotFound => "COM type-library öğesi bulunamadı; SOLIDWORKS 2025 PIA/COM kaydı doğrulanmalı.",
             unchecked((int)0x80010001) => "SolidWorks meşgul veya çağrı reddedildi.",
             unchecked((int)0x80070005) => "COM erişimi reddedildi; yönetici düzeyini kontrol edin.",
             _ => "Bilinmeyen COM hatası."
@@ -292,8 +293,11 @@ internal sealed class ComApplicationFactory
 
     private static string ReadRevisionNumber(object application)
     {
-        dynamic comApplication = application;
-        return Convert.ToString(comApplication.RevisionNumber()) ?? string.Empty;
+        // SolidWorks'ün bazı kurulumlarında IDispatch type-library lookup 0x8002802B
+        // döndürür. PIA arayüzü ISldWorks metodunu vtable üzerinden çağırır ve
+        // yerelleştirilmiş/eksik type-library kayıtlarına bağlı değildir.
+        ISldWorks comApplication = (ISldWorks)application;
+        return comApplication.RevisionNumber() ?? string.Empty;
     }
 
     private static int[] GetSolidWorksProcessIds()

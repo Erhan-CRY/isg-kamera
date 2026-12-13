@@ -31,17 +31,21 @@ Beklenen sonuç:
 
 Daha önce "Eleman bulunamadı / `TYPE_E_ELEMENTNOTFOUND`" alan makinede:
 
-1. SolidWorks 2025 ve MEKOTEK uygulamasını aynı Windows kullanıcısı ve aynı yönetici düzeyinde çalıştırın.
-2. SolidWorks 2025'i normal yöntemle açıp bir parça yükleyin.
-3. MEKOTEK'te yalnızca mevcut oturuma bağlanmayı seçin.
-4. Bağlantıyı yeniden deneyin.
+1. Yeni Add-In publish paketini çıkarın; eski build klasörünü değil, PIA 33.0.0 içeren paketi kullanın.
+2. SolidWorks 2025'i kapatın ve `Install-MEKOTEKAddIn.cmd` dosyasını aynı Windows hesabı için yönetici olarak çalıştırın.
+3. SolidWorks 2025'i açın ve **Araçlar > Eklentiler** içinden MEKOTEK'i etkinleştirin.
+4. Task Pane'deki bağlantı durumunu ve `%LOCALAPPDATA%\MEKOTEK\AddIn\mekotek-addin.log` dosyasını kontrol edin.
+5. Ayrı olarak standalone UI bağlantısını da deniyorsanız, onu da yeniden publish edilmiş dosyalardan çalıştırın.
 
 Beklenen sonuç:
 
-- Bağlantı `ExistingSession` kaynağıyla başarılı olur.
-- `RevisionNumber` 33.x olarak görünür.
-- Hata sürerse uygulama ilk adayda durmaz; denenen `SldWorks.Application.33`, `SldWorks.Application` ve varsa `SolidWorks_PID_<pid>` adaylarını HRESULT ile birlikte raporlar.
-- Çalışan bir SolidWorks süreci varken bağlantı erişilemezse uygulama bunu "oturum yok" sayıp yeni oturum başlatmaz.
+- Add-In `ProvidedByHost` kaynağıyla bağlanır; host tarafından sağlanan nesne kullanılır.
+- `RevisionNumber 33.x` doğrulanır.
+- `0x8002802B` için `RevisionNumber` artık `dynamic/IDispatch` değil, 2025 PIA'nın erken bağlanmış `ISldWorks` arayüzünden çağrılır.
+- Standalone yedek oturum araması `SolidWorks_PID_<pid>` display name'i ROT üzerinden bulur; `0x800401E4` üreten `BindToMoniker` yolunu kullanmaz.
+- Çalışan SolidWorks süreci bulunup erişilemezse uygulama bunu "oturum yok" sayıp yeni oturum başlatmaz.
+
+Bir hata sürerse logdaki tam HRESULT, SolidWorks Service Pack ve Windows kullanıcı/yönetici düzeyi kaydedilmelidir.
 
 ## Test 2 — Aktif doküman okuma
 
@@ -104,7 +108,7 @@ Birim testleri `MEKOTEK.CAD.Tests` projesinde çalıştırılır:
 
 ## Test 7 — SolidWorks içi COM Add-In
 
-1. `ADDIN-INSTALLATION.md` kılavuzuna göre Add-In DLL'ini `regasm /codebase` ile kaydedin.
+1. `ADDIN-INSTALLATION.md` kılavuzuna göre yeni publish paketini çıkarın ve `Install-MEKOTEKAddIn.cmd` dosyasını yönetici olarak çalıştırın.
 2. SolidWorks 2025'i başlatın.
 3. **Araçlar > Eklentiler** içinde **MEKOTEK CAD AUTOMATION** kaydını görün ve etkinleştirin.
 4. CommandManager'da MEKOTEK grubunu veya yedek **MEKOTEK** menüsünü kontrol edin.

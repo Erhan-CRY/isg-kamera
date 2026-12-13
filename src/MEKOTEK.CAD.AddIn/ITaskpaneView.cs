@@ -14,13 +14,13 @@ namespace MEKOTEK.CAD.AddIn;
 internal interface ITaskpaneView
 {
     [DispId(5)]
-    bool ShowView();
+    void ShowView();
 
     [DispId(6)]
-    bool HideView();
+    void HideView();
 
     [DispId(7)]
-    bool DeleteView();
+    void DeleteView();
 
     [DispId(13)]
     bool DisplayWindowFromHandlex64(long windowHandle);

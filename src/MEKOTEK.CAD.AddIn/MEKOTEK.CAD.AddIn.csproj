@@ -8,7 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\MEKOTEK.CAD.Core\MEKOTEK.CAD.Core.csproj" />
     <ProjectReference Include="..\MEKOTEK.CAD.SolidWorks\MEKOTEK.CAD.SolidWorks.csproj" />
-    <Reference Include="Microsoft.CSharp" />
+    <PackageReference Include="Visiativ.SOLIDWORKS.Interop" Version="33.0.0" />
     <Reference Include="WindowsFormsIntegration" />
   </ItemGroup>
 </Project>

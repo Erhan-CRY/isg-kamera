@@ -102,6 +102,16 @@ jobs:
             Get-Content mekotek-addin-publish.log | ForEach-Object { "::error::$_" }
             exit $LASTEXITCODE
           }
+          $installerFiles = @(
+            "src\tools\Install-MEKOTEKAddIn.cmd",
+            "src\tools\Register-MEKOTEKAddIn.ps1",
+            "src\tools\Uninstall-MEKOTEKAddIn.cmd",
+            "src\tools\Unregister-MEKOTEKAddIn.ps1"
+          )
+          Copy-Item -Path $installerFiles -Destination "src\artifacts\addin\"
+          if (-not (Test-Path src\artifacts\addin\SolidWorks.Interop.sldworks.dll)) {
+            throw "SolidWorks PIA bağımlılığı publish klasöründe bulunamadı."
+          }
 
       - name: Validate 64-bit COM registration
         run: |

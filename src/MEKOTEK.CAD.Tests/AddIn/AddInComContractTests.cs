@@ -40,5 +40,12 @@ public sealed class AddInComContractTests
         Assert.Equal(13, displayMethod.GetCustomAttribute<DispIdAttribute>()!.Value);
         Assert.Equal(typeof(long), displayMethod.GetParameters().Single().ParameterType);
         Assert.Equal(typeof(bool), displayMethod.ReturnType);
+
+        foreach (string methodName in new[] { "ShowView", "HideView", "DeleteView" })
+        {
+            MethodInfo lifecycleMethod = taskPaneType.GetMethods()
+                .Single(method => method.Name == methodName);
+            Assert.Equal(typeof(void), lifecycleMethod.ReturnType);
+        }
     }
 }

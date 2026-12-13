@@ -29,11 +29,11 @@ MEKOTEK.CAD.Database (SQLite) ◄── MEKOTEK.CAD.Reporting (Aşama 8)
 
 ## SolidWorks 2025 bağlantı politikası
 
-1. Önce `SldWorks.Application.33`, ardından genel `SldWorks.Application` ProgID'si denenir.
-2. Bunlar başarısızsa çalışan `SLDWORKS` süreçleri için `SolidWorks_PID_<pid>` ROT moniker'ları denenir.
+1. Standalone bağlantıda önce `SldWorks.Application.33`, ardından genel `SldWorks.Application` ProgID'si denenir.
+2. Bunlar başarısızsa çalışan `SLDWORKS` süreçlerinin `SolidWorks_PID_<pid>` ROT display name kayıtları ROT enumerasyonu ile bulunup `IRunningObjectTable.GetObject` üzerinden alınır; metin `Marshal.BindToMoniker`'a verilmez.
 3. `0x8002802B`, `MK_E_UNAVAILABLE` ve `ClassNotRegistered` aday başarısızlığı sayılır; sonraki adaya geçilir.
-4. Her adayda `RevisionNumber()` çağrısı yapılır ve ana sürüm **33** olmalıdır.
-5. Add-In içinde host nesnesi doğrudan `AttachAsync` ile verilir; ROT araması veya yeni oturum başlatma yapılmaz.
+4. `RevisionNumber()` ve kullanılan SolidWorks API üyeleri 2025 PIA 33.0.0 içindeki erken bağlanmış `ISldWorks`/`IModelDoc2` arayüzleriyle çağrılır. Ana sürüm **33** olmalıdır.
+5. Add-In, `ConnectToSW` callback'inde SolidWorks'ün verdiği `thisSw` nesnesini erken bağlanmış `ISldWorks` arayüzüne dönüştürür; ROT araması veya yeni oturum başlatma yapılmaz.
 6. Etkin oturum yoksa ve ayar izin veriyorsa yalnızca aynı sürüme özel COM sınıfı başlatılır.
 7. Başka bir sürüm tespit edilirse bağlantı başarısız olur; dosya işleme başlatılmaz.
 8. Mevcut oturumun `Visible` veya `UserControl` ayarı değiştirilmez.
@@ -60,15 +60,14 @@ MEKOTEK.CAD.Database (SQLite) ◄── MEKOTEK.CAD.Reporting (Aşama 8)
 - `OpenDoc6` hata ve uyarı bit maskeleri sonucuyla birlikte döndürülür; montajda eksik referans varsa sonuç başarılı olsa da `HasLoadIssues=true` olur.
 - Açılan dokümanın kapatılması çağıran işleme aittir. Aşama 1'de kullanıcı dokümanını sessizce kapatan bir metot yoktur.
 
-## Neden late-bound COM?
+## Erken bağlanmış SolidWorks COM
 
-SolidWorks PIAs (`SolidWorks.Interop.*.dll`) geliştirme makinesine ve kuruluma bağlıdır. Aşama 1'in bağlantı çekirdeğinin Visual Studio'da PIA kurulumu olmadan derlenebilmesi için yalnızca gerekli COM üyeleri late-bound kullanılır. Bu, sahte API sarmalayıcısı değildir; çağrılar gerçek COM nesnesine gider.
+COM çağrıları, `Visiativ.SOLIDWORKS.Interop` NuGet paketinin **33.0.0** sürümündeki SolidWorks 2025 PIA türleriyle derlenir. Çalışma zamanı arayüzleri `ISldWorks`, `IModelDoc2`, `IConfigurationManager` ve `IConfiguration` üzerinden vtable çağrısı yapar; API adlarının `IDispatch`/type-library üzerinden çözülmesine bağlı kalmaz. Bu, bildirilen `0x8002802B` `RevisionNumber` hatasını hedefleyen değişikliktir.
 
-İlerleyen aşamalarda `IExportToDWG2`, çizim görünümleri ve BOM gibi karmaşık çağrılar için resmi 2025 PIA referansları açıkça eklenebilir. Bu durumda:
-
-- `EmbedInteropTypes=false` kullanılacak,
-- PIAs kullanıcı tarafından depoya yasal olarak eklenmeden sürüm kontrolü olmayacak,
-- gerçek SolidWorks dosyalarıyla imza ve davranış testi zorunlu olacak.
+- `EmbedInteropTypes` etkinleştirilmez; PIA bağımlılıkları Add-In publish klasörüne kopyalanır.
+- CI derlemesi için SolidWorks lisansı/kurulumu gerekmez; NuGet restore gerekir.
+- Add-In'i çalıştıran bilgisayarda SolidWorks 2025 x64 ve .NET Framework 4.8 gerekir.
+- API çağrılarının gerçek host davranışı yalnızca kurulu SolidWorks 2025 içinde kabul testleriyle doğrulanabilir.
 
 ## Güvenlik ve üretim sınırı
 

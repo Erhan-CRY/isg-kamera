@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms.Integration;
 using MEKOTEK.CAD.Core.Models;
 using Microsoft.Win32;
+using SolidWorks.Interop.sldworks;
 
 namespace MEKOTEK.CAD.AddIn;
 
@@ -23,9 +24,9 @@ public sealed class MekotekAddin : ISwAddin
 
     private readonly object _sync = new object();
 
-    private object? _application;
-    private object? _commandManager;
-    private object? _commandGroup;
+    private ISldWorks? _application;
+    private ICommandManager? _commandManager;
+    private ICommandGroup? _commandGroup;
     private ITaskpaneView? _taskPane;
     private ElementHost? _elementHost;
     private MekotekTaskPaneControl? _taskPaneControl;
@@ -42,6 +43,10 @@ public sealed class MekotekAddin : ISwAddin
                 throw new ArgumentException("SOLIDWORKS geçerli bir COM uygulama nesnesi geçmedi.", nameof(thisSw));
             }
 
+            // Use the SolidWorks PIA (early-bound vtable calls). Dynamic/IDispatch
+            // can raise TYPE_E_ELEMENTNOTFOUND on localized or incomplete type-library installs.
+            ISldWorks application = (ISldWorks)thisSw;
+
             lock (_sync)
             {
                 if (_connected)
@@ -49,12 +54,11 @@ public sealed class MekotekAddin : ISwAddin
                     return true;
                 }
 
-                _application = thisSw;
+                _application = application;
                 _cookie = cookie;
             }
 
-            dynamic application = thisSw;
-            string revisionNumber = Convert.ToString(application.RevisionNumber()) ?? string.Empty;
+            string revisionNumber = application.RevisionNumber() ?? string.Empty;
             if (!SolidWorksVersion.TryGetMajorVersion(revisionNumber, out int majorVersion)
                 || majorVersion != SolidWorksVersion.Expected2025MajorVersion)
             {
@@ -62,10 +66,15 @@ public sealed class MekotekAddin : ISwAddin
                     $"Bu eklenti SolidWorks 2025 içindir. Algılanan RevisionNumber={revisionNumber}.");
             }
 
-            bool callbackReady = Convert.ToBoolean(application.SetAddinCallbackInfo2(0, this, cookie));
+            bool callbackReady = application.SetAddinCallbackInfo2(0, this, cookie);
             if (!callbackReady)
             {
                 throw new InvalidOperationException("SetAddinCallbackInfo2 başarısız oldu.");
+            }
+
+            lock (_sync)
+            {
+                _connected = true;
             }
 
             AddInDiagnostics.Info($"ConnectToSW başarılı. RevisionNumber={revisionNumber}, Cookie={cookie}.");
@@ -98,11 +107,6 @@ public sealed class MekotekAddin : ISwAddin
             if (!commandUiCreated && !taskPaneCreated && !_fallbackMenuCreated)
             {
                 throw new InvalidOperationException("Menü, CommandGroup ve Task Pane oluşturulamadı.");
-            }
-
-            lock (_sync)
-            {
-                _connected = true;
             }
 
             _ = InitializeTaskPaneAsync();
@@ -209,7 +213,7 @@ public sealed class MekotekAddin : ISwAddin
 
     private bool CreateCommandGroup()
     {
-        object? application;
+        ISldWorks? application;
         int cookie;
         lock (_sync)
         {
@@ -222,7 +226,7 @@ public sealed class MekotekAddin : ISwAddin
             return false;
         }
 
-        _commandManager = ((dynamic)application).GetCommandManager(cookie);
+        _commandManager = application.GetCommandManager(cookie);
         if (_commandManager is null)
         {
             return false;
@@ -232,14 +236,14 @@ public sealed class MekotekAddin : ISwAddin
         string[] commandIcons = AddInIconProvider.CreateCommandIconStrips();
         int errors = 0;
 
-        _commandGroup = ((dynamic)_commandManager).CreateCommandGroup2(
+        _commandGroup = _commandManager.CreateCommandGroup2(
             AddInIdentity.CommandGroupId,
             AddInIdentity.Title,
             AddInIdentity.Description,
             AddInIdentity.ProgId,
             -1,
             true,
-            ref errors);
+            out errors);
 
         if (_commandGroup is null || errors != 0)
         {
@@ -247,7 +251,7 @@ public sealed class MekotekAddin : ISwAddin
             return false;
         }
 
-        dynamic group = _commandGroup;
+        ICommandGroup group = _commandGroup;
         TrySetIcon(() => group.MainIconList = mainIcons);
         TrySetIcon(() => group.IconList = commandIcons);
         TrySetIcon(() => group.LargeIconList = commandIcons);
@@ -278,7 +282,7 @@ public sealed class MekotekAddin : ISwAddin
             1,
             MenuAndToolbarItem);
 
-        bool activated = Convert.ToBoolean(group.Activate());
+        bool activated = group.Activate();
         AddInDiagnostics.Info($"CommandGroup Activate={activated}.");
         return activated;
     }
@@ -287,7 +291,7 @@ public sealed class MekotekAddin : ISwAddin
     {
         try
         {
-            object? application;
+            ISldWorks? application;
             int cookie;
             lock (_sync)
             {
@@ -300,10 +304,9 @@ public sealed class MekotekAddin : ISwAddin
                 return;
             }
 
-            dynamic app = application;
             try
             {
-                app.RemoveMenu(SwDocNone, "MEKOTEK", null);
+                application.RemoveMenu(SwDocNone, "MEKOTEK", null);
             }
             catch
             {
@@ -311,8 +314,8 @@ public sealed class MekotekAddin : ISwAddin
             }
 
             string[] mainIcons = AddInIconProvider.CreateMainIcons();
-            string[] images = { mainIcons[0], mainIcons[1], mainIcons[2] };
-            int menuResult = Convert.ToInt32(app.AddMenu(SwDocNone, "MEKOTEK", 1));
+            object[] images = { mainIcons[0], mainIcons[1], mainIcons[2] };
+            int menuResult = application.AddMenu(SwDocNone, "MEKOTEK", 1);
             if (menuResult == 0)
             {
                 AddInDiagnostics.Error("AddMenu başarısız.", null);
@@ -320,7 +323,7 @@ public sealed class MekotekAddin : ISwAddin
             }
 
             _fallbackMenuCreated = true;
-            app.AddMenuItem5(
+            application.AddMenuItem5(
                 SwDocNone,
                 cookie,
                 "MEKOTEK Paneli@MEKOTEK",
@@ -329,7 +332,7 @@ public sealed class MekotekAddin : ISwAddin
                 nameof(EnableCommand),
                 "MEKOTEK CAD AUTOMATION panelini açar",
                 images);
-            app.AddMenuItem5(
+            application.AddMenuItem5(
                 SwDocNone,
                 cookie,
                 "Aktif Dokümanı Oku@MEKOTEK",
@@ -347,7 +350,7 @@ public sealed class MekotekAddin : ISwAddin
 
     private bool CreateTaskPane()
     {
-        object? application;
+        ISldWorks? application;
         lock (_sync)
         {
             application = _application;
@@ -359,7 +362,7 @@ public sealed class MekotekAddin : ISwAddin
         }
 
         string iconPath = AddInIconProvider.CreateTaskPaneIcon();
-        _taskPane = (ITaskpaneView)((dynamic)application).CreateTaskpaneView2(iconPath, AddInIdentity.Title);
+        _taskPane = (ITaskpaneView)application.CreateTaskpaneView2(iconPath, AddInIdentity.Title);
         if (_taskPane is null)
         {
             return false;
@@ -442,9 +445,9 @@ public sealed class MekotekAddin : ISwAddin
 
     private void Cleanup()
     {
-        object? application;
-        object? commandManager;
-        object? commandGroup;
+        ISldWorks? application;
+        ICommandManager? commandManager;
+        ICommandGroup? commandGroup;
         ITaskpaneView? taskPane;
         ElementHost? elementHost;
         MekotekTaskPaneControl? taskPaneControl;
@@ -474,7 +477,7 @@ public sealed class MekotekAddin : ISwAddin
         {
             if (application is not null && removeFallbackMenu)
             {
-                ((dynamic)application).RemoveMenu(SwDocNone, "MEKOTEK", null);
+                application.RemoveMenu(SwDocNone, "MEKOTEK", null);
             }
         }
         catch (Exception exception)
@@ -486,7 +489,7 @@ public sealed class MekotekAddin : ISwAddin
         {
             if (commandManager is not null)
             {
-                ((dynamic)commandManager).RemoveCommandGroup(AddInIdentity.CommandGroupId);
+                commandManager.RemoveCommandGroup(AddInIdentity.CommandGroupId);
             }
         }
         catch (Exception exception)
@@ -533,7 +536,8 @@ public sealed class MekotekAddin : ISwAddin
         ReleaseComObject(taskPane);
         ReleaseComObject(commandGroup);
         ReleaseComObject(commandManager);
-        ReleaseComObject(application);
+        // The application object is owned by SOLIDWORKS. Drop this reference only;
+        // FinalReleaseComObject would invalidate the host's shared RCW.
     }
 
     private static void ReleaseComObject(object? comObject)
@@ -545,7 +549,7 @@ public sealed class MekotekAddin : ISwAddin
 
         try
         {
-            Marshal.FinalReleaseComObject(comObject);
+            Marshal.ReleaseComObject(comObject);
         }
         catch (Exception exception)
         {

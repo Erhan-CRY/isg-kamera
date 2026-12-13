@@ -10,6 +10,7 @@ using MEKOTEK.CAD.Core.Options;
 using MEKOTEK.CAD.Core.Primitives;
 using MEKOTEK.CAD.SolidWorks.Com;
 using MEKOTEK.CAD.SolidWorks.Threading;
+using SolidWorks.Interop.sldworks;
 
 namespace MEKOTEK.CAD.SolidWorks;
 
@@ -298,8 +299,8 @@ public sealed class SolidWorksService : ISolidWorksService
         object application,
         SolidWorksSessionSource source)
     {
-        dynamic comApplication = application;
-        string revisionNumber = Convert.ToString(comApplication.RevisionNumber()) ?? string.Empty;
+        ISldWorks comApplication = (ISldWorks)application;
+        string revisionNumber = comApplication.RevisionNumber() ?? string.Empty;
 
         if (!SolidWorksVersion.TryGetMajorVersion(revisionNumber, out int majorVersion)
             || majorVersion != SolidWorksVersion.Expected2025MajorVersion)
@@ -331,7 +332,7 @@ public sealed class SolidWorksService : ISolidWorksService
 
     private void ConfigureOwnedSession(object application)
     {
-        dynamic comApplication = application;
+        ISldWorks comApplication = (ISldWorks)application;
         comApplication.Visible = _options.ShowSessionWhenStarted;
         comApplication.UserControl = _options.ShowSessionWhenStarted;
     }
@@ -342,7 +343,7 @@ public sealed class SolidWorksService : ISolidWorksService
         string? configurationName)
     {
         object application = _application ?? throw new InvalidOperationException("SolidWorks bağlantısı kapalı.");
-        dynamic comApplication = application;
+        ISldWorks comApplication = (ISldWorks)application;
         object? document = null;
         int loadErrors = 0;
         int loadWarnings = 0;
@@ -362,8 +363,8 @@ public sealed class SolidWorksService : ISolidWorksService
                 documentType,
                 SolidWorksConstants.SwOpenDocOptionsReadOnlySilent,
                 configurationName ?? string.Empty,
-                ref loadErrors,
-                ref loadWarnings);
+                out loadErrors,
+                out loadWarnings);
 
             if (document is null)
             {
@@ -382,7 +383,7 @@ public sealed class SolidWorksService : ISolidWorksService
     private SolidWorksDocumentInfo? GetActiveDocumentCore()
     {
         object application = _application ?? throw new InvalidOperationException("SolidWorks bağlantısı kapalı.");
-        dynamic comApplication = application;
+        ISldWorks comApplication = (ISldWorks)application;
         object? document = comApplication.ActiveDoc;
 
         if (document is null)
@@ -402,10 +403,10 @@ public sealed class SolidWorksService : ISolidWorksService
 
     private static SolidWorksDocumentInfo ReadDocumentInfo(object document, string fallbackPath)
     {
-        dynamic comDocument = document;
-        string path = Convert.ToString(comDocument.GetPathName()) ?? fallbackPath;
-        string title = Convert.ToString(comDocument.GetTitle()) ?? Path.GetFileName(path);
-        CadDocumentType documentType = Convert.ToInt32(comDocument.GetType()) switch
+        IModelDoc2 comDocument = (IModelDoc2)document;
+        string path = comDocument.GetPathName() ?? fallbackPath;
+        string title = comDocument.GetTitle() ?? Path.GetFileName(path);
+        CadDocumentType documentType = comDocument.GetType() switch
         {
             SolidWorksConstants.SwDocPart => CadDocumentType.Part,
             SolidWorksConstants.SwDocAssembly => CadDocumentType.Assembly,
@@ -419,13 +420,13 @@ public sealed class SolidWorksService : ISolidWorksService
         {
             if (configurationManager is not null)
             {
-                dynamic manager = configurationManager;
+                IConfigurationManager manager = (IConfigurationManager)configurationManager;
                 object? activeConfiguration = manager.ActiveConfiguration;
                 try
                 {
                     if (activeConfiguration is not null)
                     {
-                        configurationName = Convert.ToString(((dynamic)activeConfiguration).Name) ?? string.Empty;
+                        configurationName = ((IConfiguration)activeConfiguration).Name ?? string.Empty;
                     }
                 }
                 finally
@@ -512,9 +513,8 @@ public sealed class SolidWorksService : ISolidWorksService
             throw new InvalidOperationException("Kapatılacak bir MEKOTEK sahibi SolidWorks oturumu yok.");
         }
 
-        dynamic comApplication = application;
-        bool userControl = Convert.ToBoolean(comApplication.UserControl);
-        if (userControl)
+        ISldWorks comApplication = (ISldWorks)application;
+        if (comApplication.UserControl)
         {
             throw new InvalidOperationException(
                 "Kullanıcı kontrolündeki oturum otomatik kapatılmaz. Önce dokümanları güvenli şekilde kapatın.");

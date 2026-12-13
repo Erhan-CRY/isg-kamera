@@ -133,10 +133,20 @@ def main() -> int:
     check(service_path.is_file(), "Gerçek SolidWorksService uygulaması bulunamadı.")
     check(factory_path.is_file(), "SolidWorks COM bağlantı fabrikası bulunamadı.")
     check(native_com_path.is_file(), "Doğrudan COM ROT/ProgID köprüsü bulunamadı.")
+    solidworks_project = SRC / "MEKOTEK.CAD.SolidWorks" / "MEKOTEK.CAD.SolidWorks.csproj"
+    addin_project = SRC / "MEKOTEK.CAD.AddIn" / "MEKOTEK.CAD.AddIn.csproj"
+    if solidworks_project.is_file():
+        project_text = solidworks_project.read_text(encoding="utf-8-sig")
+        check('PackageReference Include="Visiativ.SOLIDWORKS.Interop" Version="33.0.0"' in project_text, "SolidWorks bağlantı projesi 2025 PIA 33.0.0 kullanmalı.")
+    if addin_project.is_file():
+        project_text = addin_project.read_text(encoding="utf-8-sig")
+        check('PackageReference Include="Visiativ.SOLIDWORKS.Interop" Version="33.0.0"' in project_text, "Add-In projesi 2025 PIA 33.0.0 kullanmalı.")
     if service_path.is_file():
         service_text = service_path.read_text(encoding="utf-8-sig")
         check("SldWorks.Application.33" in (SRC / "MEKOTEK.CAD.Core" / "Models" / "SolidWorksVersion.cs").read_text(encoding="utf-8-sig"), "SolidWorks 2025 sürüme özel ProgID tanımlı değil.")
         check("RevisionNumber" in service_text, "Bağlantı gerçek RevisionNumber çağrısı yapmıyor.")
+        check("ISldWorks comApplication" in service_text, "SolidWorksService COM çağrıları erken bağlanmış ISldWorks arayüzünü kullanmalı.")
+        check("dynamic " not in service_text, "SolidWorksService içinde geç bağlanmış COM çağrısı kaldı.")
         check("StaExecutor" in service_text, "SolidWorksService STA yürütücüsünü kullanmıyor.")
         check("ShutdownOwnedSession" in service_text, "Sahip olunan oturumun güvenli kapanışı tanımlı değil.")
     if factory_path.is_file():
@@ -148,6 +158,8 @@ def main() -> int:
     if native_com_path.is_file():
         native_com_text = native_com_path.read_text(encoding="utf-8-sig")
         check("oleaut32.dll" in native_com_text and "GetActiveObject" in native_com_text, "Doğrudan COM GetActiveObject köprüsü tanımlı değil.")
+        check("EnumRunning" in native_com_text and "GetRunningObjectByDisplayName" in native_com_text, "SolidWorks PID moniker'ları ROT üzerinden aranmalı.")
+        check("Marshal.BindToMoniker" not in native_com_text, "SolidWorks PID display name BindToMoniker ile ayrıştırılmamalı.")
 
     addin_path = SRC / "MEKOTEK.CAD.AddIn" / "MekotekAddin.cs"
     iswaddin_path = SRC / "MEKOTEK.CAD.AddIn" / "ISwAddin.cs"
@@ -168,6 +180,7 @@ def main() -> int:
         check("0EDDBA0E-9B07-419E-A4EA-3409DBF12D40" in itaskpane_text, "ITaskpaneView IID doğru tanımlanmamış.")
         check("InterfaceIsIDispatch" in itaskpane_text, "ITaskpaneView erken bağlanmış IDispatch projeksiyonu kullanmalı.")
         check("DisplayWindowFromHandlex64" in itaskpane_text, "64-bit Task Pane HWND gösterim metodu eksik.")
+        check("void ShowView()" in itaskpane_text and "void HideView()" in itaskpane_text and "void DeleteView()" in itaskpane_text, "Task Pane Show/Hide/Delete COM dönüş tipleri void olmalı.")
     if addin_path.is_file():
         addin_text = addin_path.read_text(encoding="utf-8-sig")
         check("ComRegisterFunction" in addin_text and "ComUnregisterFunction" in addin_text, "Add-In COM kayıt/kaldırma işlevleri eksik.")
@@ -178,6 +191,9 @@ def main() -> int:
         check("EnableModelessKeyboardInterop" not in addin_text, "Task Pane ElementHost için WPF Window gerektiren klavye interop çağrısı kullanılmamalı.")
         check("CreateCommandGroup2" in addin_text, "SolidWorks CommandGroup entegrasyonu eksik.")
         check("SolidWorksVersion.Expected2025MajorVersion" in addin_text, "Add-In SolidWorks 2025 sürüm doğrulaması yapmıyor.")
+        check("ISldWorks application = (ISldWorks)thisSw" in addin_text, "Add-In host COM nesnesini erken bağlanmış ISldWorks arayüzüne dönüştürmeli.")
+        check("((dynamic)" not in addin_text, "Add-In çekirdek SolidWorks çağrılarında late-bound dynamic kullanmamalı.")
+        check("ReleaseComObject(application)" not in addin_text, "Add-In host sahipliğindeki ISldWorks COM nesnesini serbest bırakmamalı.")
 
     for name, path in projects.items():
         if name in {"MEKOTEK.CAD.Core", "MEKOTEK.CAD.SolidWorks", "MEKOTEK.CAD.UI", "MEKOTEK.CAD.AddIn"}:

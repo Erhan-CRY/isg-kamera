@@ -5,9 +5,9 @@
 - 11 projelilik Visual Studio 2022 çözümü.
 - .NET Framework 4.8, WPF, `AnyCPU`, `Prefer32Bit=false`.
 - `SldWorks.Application.33`, genel `SldWorks.Application` ve `SolidWorks_PID_*` ROT moniker'larını sırayla deneyen bağlantı fabrikası.
-- Doğrudan `CLSIDFromProgID` + `GetActiveObject` COM köprüsü; yönetilen ProgID/type-library çözümlemesinin önüne geçiş.
-- `TYPE_E_ELEMENTNOTFOUND (0x8002802B)` dahil aday bağlantı hatalarında sonraki adaylara geçiş.
-- Her aday için `RevisionNumber()` ile 33.x sürüm doğrulaması; yanlış sürüm veya okunamayan adayın serbest bırakılması.
+- Doğrudan `CLSIDFromProgID` + `GetActiveObject` COM köprüsü ve `SolidWorks_PID_<pid>` adları için ROT enumerasyonu.
+- SolidWorks 2025 PIA 33.0.0 ile erken bağlanmış `ISldWorks`/doküman çağrıları; `RevisionNumber()` için late-bound type-library çözümlemesi yok.
+- Her standalone adayı için `RevisionNumber()` ile 33.x sürüm doğrulaması; yanlış sürüm veya okunamayan adayın serbest bırakılması.
 - Tek STA thread, sıralı iş kuyruğu ve Windows mesaj pompası.
 - Mevcut oturumu koruyan, yalnızca kendi oturumunu yapılandırabilen yaşam döngüsü.
 - COM ara nesneleri ve uygulama referansının kontrollü serbest bırakılması.
@@ -27,7 +27,7 @@
 python3 src/tools/validate_architecture.py
 ```
 
-Sonuç: **BAŞARILI — 101 kontrol geçti.**
+Sonuç: **BAŞARILI — 111 kontrol geçti.**
 
 Kontroller; 11 projenin varlığını, `net48`, `AnyCPU`, `Prefer32Bit=false`, WPF ayarlarını, döngüsüz proje bağımlılıklarını ve SolidWorks 2025/STA çekirdek dosyalarını doğrular.
 
@@ -56,25 +56,24 @@ Sonuç: **BAŞARILI**
 Derleme sırasında bulunan ve düzeltilen net48 uyumluluk sorunları:
 
 - `IsExternalInit` gerektiren `init` erişimcileri → `set`
-- `dynamic` COM için `Microsoft.CSharp` referansı
+- SolidWorks 2025 PIA 33.0.0 ile erken bağlanmış COM çağrıları ve publish bağımlılıkları
 - Void STA işlemleri için `Action` aşırı yüklemesi
 - WPF `Cursors` namespace'i
 - xUnit 2.9.2 ile uyumlu, ortam değişkenine göre keşfedilen entegrasyon testi
 - Task Pane `DisplayWindowFromHandlex64` çağrısı için erken bağlanmış `ITaskpaneView` COM projeksiyonu
 - `ElementHost` için geçersiz WPF `Window` argümanı isteyen klavye interop çağrısının kaldırılması
 
-### `0x8002802B` bağlantı hatası düzeltmesi
+### Kullanıcının bildirdiği COM hatalarının düzeltmesi
 
-Kullanıcının bildirdiği `TYPE_E_ELEMENTNOTFOUND` hatası, önceki `Marshal.GetActiveObject("SldWorks.Application.33")` çağrısında yakalanmıyor ve ilk aday başarısız olduğunda hiçbir yedek denenmeden yukarı kaçıyordu. Yeni fabrika:
+İlk yedek bağlantı yaklaşımı adayları deniyordu; ancak kullanıcının gerçek hata metni, `RevisionNumber` çağrısının kendisinin `TYPE_E_ELEMENTNOTFOUND (0x8002802B)` ile düştüğünü ve `Marshal.BindToMoniker("SolidWorks_PID_<pid>")` yolunun `MK_E_SYNTAX (0x800401E4)` verdiğini gösterdi. Bu nedenle yalnızca aday sırası değiştirilmedi:
 
-1. `SldWorks.Application.33` adayını doğrudan COM ROT üzerinden dener.
-2. `0x8002802B`, `MK_E_UNAVAILABLE` ve `ClassNotRegistered` durumlarını aday başarısızlığı olarak işler.
-3. Genel `SldWorks.Application` adayına geçer.
-4. Çalışan `SLDWORKS` süreçleri için `SolidWorks_PID_<pid>` moniker'larını dener.
-5. Bulunan her adayda `RevisionNumber()` ana sürümünün 33 olduğunu doğrular.
-6. Yanlış sürüm veya doğrulanamayan adayı serbest bırakır; kullanıcının mevcut oturumu "oturum yok" gibi değerlendirip yeni bir oturum başlatmaz.
+1. `RevisionNumber` ve servis tarafından kullanılan uygulama/doküman metotları 2025 PIA 33.0.0 içindeki erken bağlanmış `ISldWorks`, `IModelDoc2` ve konfigürasyon arayüzleriyle çağrılıyor.
+2. Add-In, ayrı oturum aramak yerine SolidWorks'ün `ConnectToSW` callback'inde verdiği `thisSw` nesnesini kullanıyor.
+3. Standalone yedek araması PID moniker'ını `BindToMoniker`'a göndermiyor; ROT'u tarayıp eşleşen monikeri `GetObject` ile bağlıyor.
+4. `ITaskpaneView.ShowView`, `HideView` ve `DeleteView` dönüş tipleri `void` olarak hizalandı.
+5. Add-In host tarafından sahip olunan `ISldWorks` RCW'sini `FinalReleaseComObject` ile serbest bırakmıyor.
 
-Bu düzeltme birim testleri ve Windows CI tarafından doğrulanmıştır. Ancak hatanın kullanıcının makinesindeki COM/type-library kaydından kaynaklanan kısmı yalnızca gerçek SolidWorks 2025 oturum testiyle kesin olarak doğrulanabilir.
+Bu kod düzeltmeleri statik kontrol ve Windows CI ile doğrulanmalıdır; gerçek makinede SolidWorks 2025 içinde yükleme, callback ve Task Pane davranışı ayrıca kabul testinden geçmelidir.
 
 ### SolidWorks içi COM Add-In çalışması
 
