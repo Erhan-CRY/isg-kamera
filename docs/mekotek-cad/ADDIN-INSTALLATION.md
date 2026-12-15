@@ -11,7 +11,11 @@ Kullanıcının gördüğü iki COM hatasının kaynağı farklıydı:
 
 Add-In kullanımında bu ROT araması hiç gerekmez: `ConnectToSW` tarafından verilen SolidWorks host oturumu doğrudan kullanılır.
 
-## Bilgisayara kurulum — hazır paket
+## Birleşik çevrimdışı paket
+
+Windows CI ayrıca standalone uygulamayı, gerçek COM Add-In'i, kurulum betiklerini ve lisans/kaynak dosyalarını içeren `mekotek-cad-phase1-offline-windows-x64` ZIP artefaktını üretir. İlk kurulum adımları, .NET Framework/SolidWorks önkoşulları ve çevrimdışı çalışma sınırları için [OFFLINE-INSTALLATION.md](OFFLINE-INSTALLATION.md) kılavuzunu kullanın. Bu sayfadaki aşağıdaki adımlar, ayrı `mekotek-cad-phase1-addin` CI artefaktını doğrudan kurmak isteyenler içindir.
+
+## Bilgisayara kurulum — hazır Add-In artefaktı
 
 SolidWorks kullanacağınız bilgisayarda Visual Studio veya .NET SDK gerekmez. Windows x64 ve SolidWorks 2025 kurulu olmalıdır; .NET Framework 4.8 Runtime da bulunmalıdır (çoğu güncel Windows 10/11 kurulumunda zaten vardır).
 

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$AddInPath = "",
     [string]$InstallDirectory = (Join-Path $env:ProgramFiles "MEKOTEK\CAD Add-In")
 )

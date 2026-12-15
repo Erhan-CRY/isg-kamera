@@ -63,6 +63,18 @@ Derleme sırasında bulunan ve düzeltilen net48 uyumluluk sorunları:
 - Task Pane `DisplayWindowFromHandlex64` çağrısı için erken bağlanmış `ITaskpaneView` COM projeksiyonu
 - `ElementHost` için geçersiz WPF `Window` argümanı isteyen klavye interop çağrısının kaldırılması
 
+### Çevrimdışı kurulum paketi
+
+Windows workflow artık mevcut standalone WPF uygulamasını ve gerçek COM Add-In'i bir arada taşıyan `mekotek-cad-phase1-offline-windows-x64` indirilebilir artefaktını üretmek üzere yapılandırılmıştır. Actions indirme dosyasını ZIP olarak verir; bir kez çıkartınca kurulum dosyaları kök klasörde bulunur. Paketleme betiği gerekli içerikleri ve kaynak ağacını doğrular; `SHA256SUMS.txt` dosyası paket dosyalarının SHA-256 değerlerini içerir. `Source` klasörü ilgili kaynak ve lisans dosyalarını içerir.
+
+- Standalone kurulum kullanıcı hesabına `%LOCALAPPDATA%\Programs\MEKOTEK\CAD Automation` altına yapılır; yönetici izni gerekmez. Tanınmayan mevcut klasörün üzerine yazmayı reddeder, mevcut MEKOTEK kurulumunu güncellemeden önce onay ister.
+- Add-In hâlâ gerçek SolidWorks COM Add-In'dir; isteğe bağlı kurulum/kaldırma 64-bit RegAsm ile, yönetici izni ve SolidWorks kapalıyken yapılır.
+- Paket Windows 10/11 x64 ve .NET Framework 4.8+ gerektirir. .NET runtime pakete gömülmez veya indirilmez; gerçek CAD bağlantısı için kullanıcının SolidWorks 2025 lisansı/kurulumu gerekir.
+- Aşama 1 uygulama kodu yerel COM üzerinden çalışır; kurulum/başlangıç için ağ hizmeti kullanılmaz.
+- Teslim biçimi MSI/Setup.exe değil, PowerShell betikli çevrimdışı ZIP'tir; kod imzalı değildir.
+
+Sandbox Windows/.NET araçlarına sahip olmadığından bu değişiklik kapsamında ZIP'i yerelde üretmek veya gerçek kurulum testini çalıştırmak mümkün olmadı. Bu yeni Windows CI artefaktı yalnızca ilgili GitHub Actions çalışması başarılı olursa hazır sayılır. Gerçek SolidWorks 2025 içinde yükleme/COM callback kabul testi de ayrıca gereklidir.
+
 ### Kullanıcının bildirdiği COM hatalarının düzeltmesi
 
 İlk yedek bağlantı yaklaşımı adayları deniyordu; ancak kullanıcının gerçek hata metni, `RevisionNumber` çağrısının kendisinin `TYPE_E_ELEMENTNOTFOUND (0x8002802B)` ile düştüğünü ve `Marshal.BindToMoniker("SolidWorks_PID_<pid>")` yolunun `MK_E_SYNTAX (0x800401E4)` verdiğini gösterdi. Bu nedenle yalnızca aday sırası değiştirilmedi:

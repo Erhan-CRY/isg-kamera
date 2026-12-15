@@ -41,6 +41,20 @@ jobs:
             exit $LASTEXITCODE
           }
 
+      - name: Validate PowerShell installer syntax
+        run: |
+          $scriptFiles = Get-ChildItem -Path src\tools -Filter *.ps1 -File
+          foreach ($scriptFile in $scriptFiles) {
+            $tokens = $null
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($scriptFile.FullName, [ref]$tokens, [ref]$parseErrors)
+            if ($parseErrors.Count -gt 0) {
+              $parseErrors | ForEach-Object { Write-Host "::error file=$($scriptFile.FullName),line=$($_.Extent.StartLineNumber)::$_" }
+              throw "PowerShell parse error in $($scriptFile.Name)"
+            }
+          }
+          Write-Host "All PowerShell installer scripts parsed successfully."
+
       - name: Set up .NET SDK
         uses: actions/setup-dotnet@v4
         with:
@@ -113,6 +127,58 @@ jobs:
             throw "SolidWorks PIA bağımlılığı publish klasöründe bulunamadı."
           }
 
+      - name: Assemble and validate offline Windows installer bundle
+        run: |
+          $packageScript = Join-Path $env:GITHUB_WORKSPACE "src\tools\Build-MEKOTEKOfflinePackage.ps1"
+          & $packageScript `
+            -StandalonePublishDirectory (Join-Path $env:GITHUB_WORKSPACE "src\artifacts\standalone") `
+            -AddInPublishDirectory (Join-Path $env:GITHUB_WORKSPACE "src\artifacts\addin") `
+            -RepositoryRoot $env:GITHUB_WORKSPACE `
+            -OutputDirectory (Join-Path $env:GITHUB_WORKSPACE "src\artifacts\offline-installer") `
+            -CommitSha $env:GITHUB_SHA
+
+      - name: Test standalone installer safety and lifecycle
+        run: |
+          $testRoot = Join-Path $env:RUNNER_TEMP "mekotek-standalone-installer-test"
+          $testSource = Join-Path $testRoot "source"
+          $testInstall = Join-Path $testRoot "installed"
+          $testStartMenu = Join-Path $testRoot "start-menu"
+          $unmanagedDirectory = Join-Path $testRoot "unmanaged"
+          $installer = Join-Path $env:GITHUB_WORKSPACE "src\tools\Install-MEKOTEKStandalone.ps1"
+          $uninstaller = Join-Path $env:GITHUB_WORKSPACE "src\tools\Uninstall-MEKOTEKStandalone.ps1"
+          New-Item -ItemType Directory -Path $testSource -Force | Out-Null
+          New-Item -ItemType Directory -Path $unmanagedDirectory -Force | Out-Null
+          Set-Content -LiteralPath (Join-Path $testSource "MEKOTEK.CAD.UI.exe") -Value "test executable placeholder"
+          Set-Content -LiteralPath (Join-Path $unmanagedDirectory "keep.txt") -Value "user data"
+
+          $blockedUnmanagedDirectory = $false
+          try {
+            & $installer -SourceDirectory $testSource -InstallDirectory $unmanagedDirectory -StartMenuDirectory $testStartMenu
+          }
+          catch {
+            $blockedUnmanagedDirectory = $true
+          }
+          if (-not $blockedUnmanagedDirectory -or (Get-Content -LiteralPath (Join-Path $unmanagedDirectory "keep.txt") -Raw).Trim() -ne "user data") {
+            throw "Standalone installer must refuse to overwrite an unowned folder."
+          }
+
+          & $installer -SourceDirectory $testSource -InstallDirectory $testInstall -StartMenuDirectory $testStartMenu
+          if (-not (Test-Path (Join-Path $testInstall "MEKOTEK.CAD.UI.exe")) -or -not (Test-Path (Join-Path $testStartMenu "MEKOTEK CAD AUTOMATION.lnk"))) {
+            throw "Standalone installer did not copy the test app and create its shortcut."
+          }
+          Set-Content -LiteralPath (Join-Path $testInstall "user-note.txt") -Value "preserve user file"
+          & $installer -SourceDirectory $testSource -InstallDirectory $testInstall -StartMenuDirectory $testStartMenu -ReplaceExisting
+          if ((Get-Content -LiteralPath (Join-Path $testInstall "user-note.txt") -Raw).Trim() -ne "preserve user file") {
+            throw "Standalone update removed an unrelated file from the install folder."
+          }
+
+          & $uninstaller -InstallDirectory $testInstall -StartMenuDirectory $testStartMenu -Force
+          if ((Test-Path $testInstall) -or (Test-Path (Join-Path $testStartMenu "MEKOTEK CAD AUTOMATION.lnk"))) {
+            throw "Standalone uninstaller did not remove its app folder and shortcut."
+          }
+          Remove-Item -LiteralPath $testRoot -Recurse -Force
+          Write-Host "Standalone install/update/uninstall and unmanaged-folder protection passed."
+
       - name: Validate 64-bit COM registration
         run: |
           $regAsm = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\regasm.exe"
@@ -148,6 +214,13 @@ jobs:
         with:
           name: mekotek-cad-phase1-addin
           path: src/artifacts/addin/
+          if-no-files-found: error
+
+      - name: Upload offline Windows installer package
+        uses: actions/upload-artifact@v4
+        with:
+          name: mekotek-cad-phase1-offline-windows-x64
+          path: src/artifacts/offline-installer/MEKOTEK-CAD-Phase1-Offline/
           if-no-files-found: error
 
       - name: Upload test results

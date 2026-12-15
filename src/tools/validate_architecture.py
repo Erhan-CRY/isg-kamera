@@ -161,16 +161,44 @@ def main() -> int:
         check("EnumRunning" in native_com_text and "GetRunningObjectByDisplayName" in native_com_text, "SolidWorks PID moniker'ları ROT üzerinden aranmalı.")
         check("Marshal.BindToMoniker" not in native_com_text, "SolidWorks PID display name BindToMoniker ile ayrıştırılmamalı.")
 
+    phase1_runtime_projects = [
+        SRC / "MEKOTEK.CAD.UI",
+        SRC / "MEKOTEK.CAD.AddIn",
+        SRC / "MEKOTEK.CAD.Core",
+        SRC / "MEKOTEK.CAD.SolidWorks",
+    ]
+    network_api_markers = ("HttpClient", "WebClient", "WebRequest", "TcpClient", "System.Net.Sockets")
+    for runtime_project in phase1_runtime_projects:
+        for source_file in runtime_project.rglob("*.cs"):
+            if "obj" in source_file.parts or "bin" in source_file.parts:
+                continue
+            source_text = source_file.read_text(encoding="utf-8-sig")
+            found_markers = [marker for marker in network_api_markers if marker in source_text]
+            check(not found_markers, f"Aşama 1 çevrimdışı çalışma kodunda ağ istemcisi bulundu: {source_file} ({found_markers})")
+
     addin_path = SRC / "MEKOTEK.CAD.AddIn" / "MekotekAddin.cs"
     iswaddin_path = SRC / "MEKOTEK.CAD.AddIn" / "ISwAddin.cs"
     itaskpane_path = SRC / "MEKOTEK.CAD.AddIn" / "ITaskpaneView.cs"
     taskpane_path = SRC / "MEKOTEK.CAD.AddIn" / "MekotekTaskPaneControl.xaml"
     register_script = SRC / "tools" / "Register-MEKOTEKAddIn.ps1"
+    offline_package_builder = SRC / "tools" / "Build-MEKOTEKOfflinePackage.ps1"
+    standalone_installer = SRC / "tools" / "Install-MEKOTEKStandalone.ps1"
+    standalone_uninstaller = SRC / "tools" / "Uninstall-MEKOTEKStandalone.ps1"
+    offline_installation_guide = SRC.parent / "docs" / "mekotek-cad" / "OFFLINE-INSTALLATION.md"
+    workflow_path = SRC.parent / ".github" / "workflows" / "mekotek-cad.yml"
     check(addin_path.is_file(), "SolidWorks COM Add-In giriş sınıfı bulunamadı.")
     check(iswaddin_path.is_file(), "ISwAddin COM sözleşmesi bulunamadı.")
     check(itaskpane_path.is_file(), "Erken bağlanmış ITaskpaneView COM projeksiyonu bulunamadı.")
     check(taskpane_path.is_file(), "SolidWorks Task Pane arayüzü bulunamadı.")
     check(register_script.is_file(), "Add-In kayıt betiği bulunamadı.")
+    check(offline_package_builder.is_file(), "Çevrimdışı Windows paketleme betiği bulunamadı.")
+    check(standalone_installer.is_file(), "Kullanıcı kapsamlı standalone kurulum betiği bulunamadı.")
+    check(standalone_uninstaller.is_file(), "Standalone kaldırma betiği bulunamadı.")
+    check(offline_installation_guide.is_file(), "Çevrimdışı kurulum kılavuzu bulunamadı.")
+    if workflow_path.is_file():
+        workflow_text = workflow_path.read_text(encoding="utf-8-sig")
+        check("Build-MEKOTEKOfflinePackage.ps1" in workflow_text, "Windows CI çevrimdışı paketleyiciyi çalıştırmıyor.")
+        check("mekotek-cad-phase1-offline-windows-x64" in workflow_text, "Windows CI indirilebilir çevrimdışı paketi yayımlamıyor.")
     if iswaddin_path.is_file():
         iswaddin_text = iswaddin_path.read_text(encoding="utf-8-sig")
         check("DA306A0D-EAC5-4406-8610-B1DA805D9270" in iswaddin_text, "ISwAddin IID doğru tanımlanmamış.")
@@ -217,6 +245,8 @@ def report() -> int:
     print(" - 11 proje, .NET Framework 4.8, AnyCPU, Prefer32Bit=false")
     print(" - Proje bağımlılık grafiği döngüsüz")
     print(" - SolidWorks 2025 / RevisionNumber 33 / STA yürütücüsü mevcut")
+    print(" - Aşama 1 uygulama kodunda çevrimiçi ağ istemcisi yok")
+    print(" - Windows çevrimdışı kurulum paketi ve kullanıcı kapsamlı standalone betikleri mevcut")
     return 0
 
 
