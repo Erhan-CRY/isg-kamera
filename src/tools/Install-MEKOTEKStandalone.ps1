@@ -98,9 +98,10 @@ if (-not (Test-Path -LiteralPath $SourceDirectory -PathType Container)) {
 if (-not (Test-Path -LiteralPath $executableSource -PathType Leaf)) {
     throw "MEKOTEK.CAD.UI.exe bulunamadı. Zip paketinin tamamını çıkarıp tekrar deneyin."
 }
-if ($SourceDirectory.Equals($InstallDirectory, [StringComparison]::OrdinalIgnoreCase)
-    -or $InstallDirectory.StartsWith($SourceDirectory.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)
-    -or $SourceDirectory.StartsWith($InstallDirectory.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+$sameSourceAndInstall = [string]::Equals($SourceDirectory, $InstallDirectory, [StringComparison]::OrdinalIgnoreCase)
+$installInsideSource = $InstallDirectory.StartsWith($SourceDirectory.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)
+$sourceInsideInstall = $SourceDirectory.StartsWith($InstallDirectory.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)
+if ($sameSourceAndInstall -or $installInsideSource -or $sourceInsideInstall) {
     throw "Kurulum hedefi kaynak paket klasörünün içine yerleştirilemez."
 }
 
@@ -114,12 +115,12 @@ if ($wasInstalled) {
     }
 
     $previousInstall = Get-Content -LiteralPath $installMarkerPath -Raw | ConvertFrom-Json
-    if ($previousInstall.Product -ne "MEKOTEK CAD AUTOMATION"
-        -or $previousInstall.Component -ne "Standalone"
-        -or -not [string]::Equals(
-            [IO.Path]::GetFullPath([string]$previousInstall.InstallDirectory),
-            $InstallDirectory,
-            [StringComparison]::OrdinalIgnoreCase)) {
+    $previousInstallPath = [string]$previousInstall.InstallDirectory
+    $previousInstallPathMatches = $false
+    if (-not [string]::IsNullOrWhiteSpace($previousInstallPath)) {
+        $previousInstallPathMatches = [string]::Equals([IO.Path]::GetFullPath($previousInstallPath), $InstallDirectory, [StringComparison]::OrdinalIgnoreCase)
+    }
+    if (($previousInstall.Product -ne "MEKOTEK CAD AUTOMATION") -or ($previousInstall.Component -ne "Standalone") -or (-not $previousInstallPathMatches)) {
         throw "Hedef klasör başka bir uygulamaya ait görünüyor. Hiçbir dosyanın üzerine yazılmadı: $InstallDirectory"
     }
 
@@ -140,10 +141,9 @@ if (Test-Path -LiteralPath $shortcutPath -PathType Leaf) {
     finally {
         [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shellForCheck)
     }
-    if (-not [string]::Equals(
-        [IO.Path]::GetFullPath($existingTarget),
-        [IO.Path]::GetFullPath((Join-Path $InstallDirectory "MEKOTEK.CAD.UI.exe")),
-        [StringComparison]::OrdinalIgnoreCase)) {
+    $expectedShortcutTarget = [IO.Path]::GetFullPath((Join-Path $InstallDirectory "MEKOTEK.CAD.UI.exe"))
+    $shortcutTargetMatches = [string]::Equals([IO.Path]::GetFullPath($existingTarget), $expectedShortcutTarget, [StringComparison]::OrdinalIgnoreCase)
+    if (-not $shortcutTargetMatches) {
         throw "Başlat menüsündeki aynı adlı kısayol başka bir hedefe gidiyor. Kısayol değiştirilmedi: $shortcutPath"
     }
 }

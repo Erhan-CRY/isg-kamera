@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$StandalonePublishDirectory,
     [Parameter(Mandatory = $true)][string]$AddInPublishDirectory,

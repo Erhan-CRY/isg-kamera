@@ -20,12 +20,12 @@ if (-not (Test-Path -LiteralPath $installMarkerPath -PathType Leaf)) {
 }
 
 $install = Get-Content -LiteralPath $installMarkerPath -Raw | ConvertFrom-Json
-if ($install.Product -ne "MEKOTEK CAD AUTOMATION"
-    -or $install.Component -ne "Standalone"
-    -or -not [string]::Equals(
-        [IO.Path]::GetFullPath([string]$install.InstallDirectory),
-        $InstallDirectory,
-        [StringComparison]::OrdinalIgnoreCase)) {
+$recordedInstallPath = [string]$install.InstallDirectory
+$recordedPathMatches = $false
+if (-not [string]::IsNullOrWhiteSpace($recordedInstallPath)) {
+    $recordedPathMatches = [string]::Equals([IO.Path]::GetFullPath($recordedInstallPath), $InstallDirectory, [StringComparison]::OrdinalIgnoreCase)
+}
+if (($install.Product -ne "MEKOTEK CAD AUTOMATION") -or ($install.Component -ne "Standalone") -or (-not $recordedPathMatches)) {
     throw "Kurulum işareti hedefle eşleşmiyor. Güvenlik için dosyalar silinmedi: $InstallDirectory"
 }
 
@@ -59,10 +59,8 @@ if (Test-Path -LiteralPath $shortcutPath -PathType Leaf) {
     }
 
     $expectedExecutable = Join-Path $InstallDirectory "MEKOTEK.CAD.UI.exe"
-    if ([string]::Equals(
-        [IO.Path]::GetFullPath($targetPath),
-        [IO.Path]::GetFullPath($expectedExecutable),
-        [StringComparison]::OrdinalIgnoreCase)) {
+    $shortcutTargetMatches = [string]::Equals([IO.Path]::GetFullPath($targetPath), [IO.Path]::GetFullPath($expectedExecutable), [StringComparison]::OrdinalIgnoreCase)
+    if ($shortcutTargetMatches) {
         Remove-Item -LiteralPath $shortcutPath -Force
     }
     else {
