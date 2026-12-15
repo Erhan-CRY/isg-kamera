@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [ValidateSet("Standalone", "AddIn", "Both")]
     [string]$Component
@@ -29,9 +29,8 @@ $standaloneInstaller = Join-Path $PSScriptRoot "Tools\Install-MEKOTEKStandalone.
 $standaloneSource = Join-Path $PSScriptRoot "Standalone"
 $addInInstaller = Join-Path $PSScriptRoot "AddIn\Install-MEKOTEKAddIn.cmd"
 
-if ($Component -in @("Standalone", "Both")) {
-    if (-not (Test-Path -LiteralPath $standaloneInstaller -PathType Leaf)
-        -or -not (Test-Path -LiteralPath $standaloneSource -PathType Container)) {
+if (($Component -eq "Standalone") -or ($Component -eq "Both")) {
+    if ((-not (Test-Path -LiteralPath $standaloneInstaller -PathType Leaf)) -or (-not (Test-Path -LiteralPath $standaloneSource -PathType Container))) {
         throw "Offline paket eksik: Tools\Install-MEKOTEKStandalone.ps1 veya Standalone klasoru bulunamadi. Zip paketinin tamamini cikarip tekrar deneyin."
     }
     & $standaloneInstaller -SourceDirectory $standaloneSource

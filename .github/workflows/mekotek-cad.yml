@@ -49,7 +49,9 @@ jobs:
             $parseErrors = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile($scriptFile.FullName, [ref]$tokens, [ref]$parseErrors)
             if ($parseErrors.Count -gt 0) {
-              $parseErrors | ForEach-Object { Write-Host "::error file=$($scriptFile.FullName),line=$($_.Extent.StartLineNumber)::$_" }
+              $parseErrors | ForEach-Object {
+                Write-Host "::error file=$($scriptFile.FullName),line=$($_.Extent.StartLineNumber)::$($_.Message)"
+              }
               throw "PowerShell parse error in $($scriptFile.Name)"
             }
           }
